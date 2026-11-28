@@ -1,13 +1,14 @@
 ## What's new in 3.2.0
 
-- **Use the whole window from the keyboard.** Every row of choices (chart ranges, platform filters, episode sort, Disconnect and the notification drawer's tools) is one Tab stop: the arrow keys move along it and Enter presses.
-  - Table headings are a Tab stop of their own, so you can sort any table from the keyboard — including by a column that was hidden in a narrow window.
-- **Notifications open beside the tab in a wide window.** At 100 columns wide or more, the drawer sits alongside your tab instead of covering it.
-  - Pressing `n` puts the keyboard straight on the newest notification, and closing the drawer hands focus back to what had it.
-- **Cleaner layout at every window size.** Cut text ends in `…` after a whole word, wide tables drop whole columns from the right (never the sorted column), chart labels stay whole words, and the Videos chart keeps its time axis at 80×24.
-- **Clearer controls and contrast.** Delete, Factory reset and Uninstall are quiet red buttons, faint text and filled buttons meet contrast, and switches show their rail.
-- **Polished first-run setup and status.** Setup items use checkboxes you can toggle by clicking anywhere on the row, and the intro explains what changes outside the folder on each system (PATH or `~/.local/bin`, and where the shortcut goes).
-  - Updates shows "What's new" once, the header says "just now", summary tiles share one digit size, and slow tabs tell you what to do next.
+- **Use the whole window from the keyboard.** Rows of choices are one Tab stop: the arrow keys move along them and Enter presses.
+  - Table headings are a Tab stop too, so you can sort by any column from the keyboard, even one dropped in a narrow window.
+- **Notifications open beside the tab in a wide window.** At 100 columns wide or more, the drawer sits beside your tab.
+  - Pressing n moves focus straight to the newest notification, and closing the drawer hands focus back to what had it.
+- **Cleaner layout at every window size.** Cut text ends in … after a whole word, and wide tables drop whole columns from the right.
+  - Tables never drop the column they are sorted by, chart labels stay whole words, and Videos keeps its time axis at 80x24.
+- **Clearer controls and contrast.** Delete, Factory reset and Uninstall are quiet red buttons, and switches show their rail.
+- **Polished first-run setup and status.** Setup ticks are checkboxes you can toggle anywhere on the row.
+  - Setup's intro says what changes outside the folder on each system, and Updates shows "What's new" once.
 
 ## What's new in 3.1.0
 
