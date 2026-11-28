@@ -131,10 +131,9 @@ class Setup(Service):
                          # macOS/Linux link the command into ~/.local/bin and add that to the shell's startup file
                          # only if it isn't on the PATH yet. The shortcut goes where this system keeps them.
                          ("\nOutside it, only what's ticked: "
-                          + ("the reelforge command is put on your PATH" if sys.platform == "win32" else
-                             "the reelforge command is linked into ~/.local/bin (and, only if that isn't on your PATH "
-                             "yet, a line adds it in your shell's startup file)")
-                          + ", and ReelForge's shortcut goes "
+                          + ("the reelforge command on your PATH" if sys.platform == "win32" else
+                             "reelforge in ~/.local/bin (added to PATH if needed)")
+                          + ", and a shortcut "
                           + {"win32": "on your desktop", "darwin": "in Applications"}.get(sys.platform, "in your app menu")
                           + ".", ""))
         if tools.path_too_long():
