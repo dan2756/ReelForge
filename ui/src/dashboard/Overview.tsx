@@ -41,10 +41,13 @@ export function Overview() {
   // "13K followers" takes, where a column less leaves three bare numbers.
   const pad = tileW < 16 ? 0 : tileW < 24 ? 1 : 2
   const room = Math.max(tileW - Math.max(2 * pad, 1), 0) // the left edge and the padding
+  // ... decided once for them all, on the numbers they count up to: a tile whose own number fitted drew big digits
+  // beside tiles in small print (at 80 columns X's 288 did, beside 12K followers)
+  const big = all.every((c) => c.values?.followers == null || [sigNum(c.values.followers), fmtNum(c.values.followers)].some((t) => faceWidth(t) <= room))
   const tiles = (
     <box flexDirection="row" height={TILE_ROWS} marginTop={1} flexShrink={0} gap={1}>
       {all.map((c) => (
-        <Tile key={c.id} card={c} picked={s.picked === `card-${c.id}`} others={all} room={room} pad={pad} />
+        <Tile key={c.id} card={c} picked={s.picked === `card-${c.id}`} others={all} room={room} pad={pad} bigOk={big} />
       ))}
     </box>
   )
@@ -99,7 +102,7 @@ export function Overview() {
  * views and likes with their changes; views per hour as a sparkline (the platforms stacked on All platforms). Too
  * narrow for the big numbers, it shows the three lines the old cards did, shortened to fit (cards.ts). Nothing on a tile
  * is ever cut off. */
-function Tile({ card, picked, others, room, pad }: { card: CardView; picked: boolean; others: CardView[]; room: number; pad: number }) {
+function Tile({ card, picked, others, room, pad, bigOk }: { card: CardView; picked: boolean; others: CardView[]; room: number; pad: number; bigOk: boolean }) {
   const [measured, setInner] = useState(0)
   const inner = Math.min(measured || room, room || measured)
   const total = card.id === "total"
@@ -110,7 +113,7 @@ function Tile({ card, picked, others, room, pad }: { card: CardView; picked: boo
   const views = useTween(values?.views ?? NaN, { from: 0, ms: 900, delay: 60 })
   const likes = useTween(values?.likes ?? NaN, { from: 0, ms: 900, delay: 120 })
   const shown = { followers: values?.followers == null ? null : followers, views: values?.views == null ? null : views, likes: values?.likes == null ? null : likes }
-  const big = values ? [sigNum(shown.followers), fmtNum(shown.followers)].find((t) => faceWidth(t) <= inner) : undefined
+  const big = values && bigOk ? [sigNum(shown.followers), fmtNum(shown.followers)].find((t) => faceWidth(t) <= inner) : undefined
   const change = changes.followers ? `${changes.followers > 0 ? "▲" : "▼"} ${fmtDelta(changes.followers)}` : ""
   const name = card.titles.find((t) => cellLen(t) + 2 + (change ? cellLen(change) + 2 : 0) <= inner) ?? card.titles[card.titles.length - 1] ?? ""
   // the day's change beside even the shortest name only with a column between them (it ran into the name)
@@ -213,7 +216,7 @@ function Trends({ only }: { only?: "views" | "followers" }) {
   const short = segsLen(trends?.legend) + 20 + segsLen(hatched) > width - 4
   const key = (short ? trends?.legend_short : trends?.legend) ?? []
   const legend: Segs = key.length ? [...key, ["  ▼ video posted", DASH.warn], ...hatched] : [] // no platforms shown: no key at all
-  const views = <Metric metric="views" view={trends?.metrics.views} range={trends?.range} flexGrow={1} right={<Line segs={ranges} />} sub={<Line segs={legend} />} />
+  const views = <Metric metric="views" view={trends?.metrics.views} range={trends?.range} flexGrow={1} right={<Line segs={ranges} focus="trend-ranges" />} sub={<Line segs={legend} focus="trend-key" />} />
   const small = (
     <>
       <Metric metric="followers" view={trends?.metrics.followers} range={trends?.range} flexGrow={1} />
@@ -306,7 +309,7 @@ function Latest() {
   return (
     <Panel maxHeight={11} flexShrink={0} paddingBottom={1}>
       <box height={1} marginBottom={1} flexShrink={0}>
-        <Line segs={latest?.heading} base={DASH.faint} />
+        <Line segs={latest?.heading} base={DASH.faint} focus="latest-tools" />
       </box>
       <Lines segs={latest?.body} />
     </Panel>

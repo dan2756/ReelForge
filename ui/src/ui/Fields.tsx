@@ -242,8 +242,7 @@ export function CheckList(
   )
 }
 
-/** Yes or no: Space or Enter (or a click) flips it. */
-/** A yes/no switch. labels: what it says when on and when off (Yes and No unless given). */
+/** A yes/no switch: Space or Enter (or a click) flips it. labels: what it says when on and when off (Yes and No unless given). */
 export function Switch(p: FieldBase & { value: boolean; onChange: (value: boolean) => void; labels?: [string, string] }) {
   const theme = useTheme()
   const { ref, focused, focus } = useFocus(p.id, {
@@ -254,7 +253,10 @@ export function Switch(p: FieldBase & { value: boolean; onChange: (value: boolea
       return true
     },
   })
-  const track = p.value ? theme.good : mix(theme.muted, theme.input, 0.6)
+  const knob = p.value ? theme.good : mix(theme.muted, theme.input, 0.6)
+  // the rail the knob slides along, a dim line of the knob's colour: without it a switch that's on was a green block
+  // floating by itself
+  const rail = p.value ? mix(theme.good, theme.input, 0.65) : mix(theme.muted, theme.input, 0.8)
   return (
     <box
       ref={ref}
@@ -268,8 +270,8 @@ export function Switch(p: FieldBase & { value: boolean; onChange: (value: boolea
       }}
     >
       <text bg={focused ? mix(theme.input, "#ffffff", 0.08) : theme.input} wrapMode="none">
-        <span fg={p.value ? theme.input : track}>{p.value ? "━━━" : "▐█▌"}</span>
-        <span fg={p.value ? track : theme.input}>{p.value ? "▐█▌" : "━━━"}</span>
+        <span fg={p.value ? rail : knob}>{p.value ? "━━━" : "▐█▌"}</span>
+        <span fg={p.value ? knob : rail}>{p.value ? "▐█▌" : "━━━"}</span>
       </text>
       <text fg={p.value ? theme.good : theme.muted} attributes={focused ? TextAttributes.BOLD | TextAttributes.UNDERLINE : TextAttributes.BOLD}>
         {(p.labels ?? ["Yes", "No"])[p.value ? 0 : 1]}

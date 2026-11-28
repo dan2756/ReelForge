@@ -7,7 +7,7 @@ import { TextAttributes, type KeyEvent } from "@opentui/core"
 import { useKeyboard, useRenderer, useTerminalDimensions } from "@opentui/react"
 import { useEffect, useMemo, useState } from "react"
 import { useView, type Bridge } from "../bridge"
-import { FocusContext, FocusManager, ThemeContext, useFocus, useTheme } from "../lib/focus"
+import { FocusContext, FocusManager, ThemeContext, useFocus, useFocusManager, useTheme } from "../lib/focus"
 import { cellLen, type Segs } from "../lib/styled"
 import { SETUP } from "../theme"
 import { Button } from "../ui/Button"
@@ -137,10 +137,11 @@ interface Item {
   default: boolean
 }
 
-/** A tick that can be turned off: the same green tick as the ready rows while on, a grey circle while off. */
+/** A box to tick, [✓] or [ ], so a choice never looks like the bare green tick of what's already there. The whole
+ * row it's on presses it (see Tools). */
 function Tick({ id, on, onChange, check }: { id: string; on: boolean; onChange: (on: boolean) => void; check: string }) {
   const theme = useTheme()
-  const { ref, focused, focus } = useFocus(id, {
+  const { ref, focused } = useFocus(id, {
     onKey: (key) => {
       if (key.name !== "space" && key.name !== "return" && key.name !== "enter") return false
       onChange(!on)
@@ -150,17 +151,15 @@ function Tick({ id, on, onChange, check }: { id: string; on: boolean; onChange: 
   return (
     <box
       ref={ref}
-      width={3}
-      marginRight={3}
+      width={4}
+      marginRight={2}
       flexShrink={0}
       backgroundColor={focused ? theme.cursor : undefined}
-      onMouseDown={() => {
-        focus()
-        onChange(!on)
-      }}
     >
-      <text fg={on ? theme.good : theme.muted} attributes={on ? TextAttributes.BOLD : undefined}>
-        {` ${on ? check : "○"}`}
+      <text wrapMode="none" attributes={TextAttributes.BOLD}>
+        <span fg={theme.muted}>[</span>
+        <span fg={on ? theme.good : theme.muted}>{on ? check : " "}</span>
+        <span fg={theme.muted}>]</span>
       </text>
     </box>
   )
@@ -169,6 +168,7 @@ function Tick({ id, on, onChange, check }: { id: string; on: boolean; onChange: 
 /** Step 1: what ReelForge needs, ticked, and one button to set it all up. */
 function Tools({ bridge, init, quit, onGo }: SetupProps & { onGo: (keys: string[]) => void }) {
   const theme = useTheme()
+  const fm = useFocusManager()
   const view = useView<{ intro: Segs; items: Item[]; todo: string[]; note: string }>(bridge, "items")
   const [ticked, setTicked] = useState<Record<string, boolean>>({})
   // Each item on one line when they all fit beside the ticks and the names (34 cells), else on two: the name with where
@@ -204,7 +204,20 @@ function Tools({ bridge, init, quit, onGo }: SetupProps & { onGo: (keys: string[
             )}
             <box flexDirection="column" paddingTop={1} flexShrink={0}>
               {(view?.items ?? []).map((i) => (
-                <box key={i.key} flexDirection="row" flexShrink={0}>
+                <box
+                  key={i.key}
+                  flexDirection="row"
+                  flexShrink={0}
+                  onMouseDown={
+                    !i.ready && i.can_install
+                      ? (e) => {
+                          if (e.button !== 0) return
+                          fm.focus(`cb-${i.key}`)
+                          setTicked((t) => ({ ...t, [i.key]: !t[i.key] }))
+                        }
+                      : undefined
+                  }
+                >
                   {!i.ready && i.can_install ? (
                     <Tick id={`cb-${i.key}`} on={Boolean(ticked[i.key])} check={init.check} onChange={(on) => setTicked((t) => ({ ...t, [i.key]: on }))} />
                   ) : (

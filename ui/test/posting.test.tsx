@@ -615,7 +615,7 @@ describe("RECENT UPLOADS", () => {
     const h = await kit({ extension: "on", jobs: { tiktok: ["ready", "posted"], x: ["ready"] } }, [150, 45])
     for (const [w, rows, said] of [
       [150, 45, /ep03_hail\.mp4 +● +ready: check it in the browser, then press Post/],
-      [120, 30, /ep03_hail\.mp4 +● +ready: check it in the bro/],
+      [120, 30, /ep03_hail\.mp4 +● +ready: check it in the br…/], // (a cut cell ends in "…")
       [100, 30, /ep03_hail\.mp4 +● +ready: ch/],
       [80, 24, /ep03_hail\.mp4 +● +ready: check it in the browser,/],
     ] as const) {

@@ -41,7 +41,7 @@ export function Compare() {
   if (!episodes || !compare) return <Reading what="your episodes" />
   const stacked = width < SIDE_BY_SIDE
   const list = (
-    <Panel title="EPISODES" width={stacked ? undefined : 44} flexShrink={0} paddingX={1} right={sort.length ? <Line segs={sort} /> : undefined}>
+    <Panel title="EPISODES" width={stacked ? undefined : 44} flexShrink={0} paddingX={1} right={sort.length ? <Line segs={sort} focus="episode-sort" /> : undefined}>
       <OptionList
         id="episode-list"
         items={episodes.items}

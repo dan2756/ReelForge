@@ -7,7 +7,7 @@ import { slotAtX, type Drawn } from "../lib/chart"
 import { useTheme } from "../lib/focus"
 import type { Parts, Segs } from "../lib/styled"
 import { Cells } from "./Cells"
-import { Fitted, Line } from "./Line"
+import { Clipped, Fitted } from "./Line"
 import { useProgress } from "./Motion"
 import { Panel } from "./Panels"
 
@@ -70,7 +70,7 @@ export function Chart(p: ChartProps) {
   )
   const head = (
     <box flexDirection="row" height={1} flexShrink={0} marginBottom={p.sub ? 0 : 1}>
-      {isParts(title) ? <Fitted parts={title} base={theme.muted} flexGrow={1} /> : <Line segs={title} base={theme.muted} flexGrow={1} flexShrink={1} />}
+      {isParts(title) ? <Fitted parts={title} base={theme.muted} flexGrow={1} /> : <Clipped segs={title} base={theme.muted} />}
       {p.right ? (
         <box flexShrink={0} paddingLeft={2} flexDirection="row">
           {p.right}

@@ -1,7 +1,8 @@
 // The Videos tab: every video on every platform, scored against your typical video; the highlighted one's badges, and
 // its views since it went up against your typical video's.
 
-import { useCallback, useEffect } from "react"
+import type { Renderable } from "@opentui/core"
+import { useCallback, useEffect, useState } from "react"
 import { useView } from "../bridge"
 import { ageLabels, lines as drawLines, type Drawn } from "../lib/chart"
 import { useFocusManager } from "../lib/focus"
@@ -15,8 +16,11 @@ import { useDash } from "./state"
 import { hoursTitle } from "./titles"
 import type { DetailView, TableView } from "./types"
 
+const ROOMY = 20 // rows for the table's panel (8), the badges (1), the chart (9) and the gaps between them
+
 export function Videos() {
   const s = useDash()
+  const [rows, setRows] = useState(ROOMY)
   const focus = useFocusManager()
   const videos = useView<TableView>(s.bridge, "videos")
   const badges = useView<{ line: Parts }>(s.bridge, "video_badges")
@@ -34,12 +38,23 @@ export function Videos() {
     s.bridge.send("video_highlighted", key)
   }
   if (!videos) return <Reading what="your videos" />
+  // A window too short for the table, the line of badges and the chart (80 by 24) leaves the badges out: with them
+  // the chart ran two rows under the status bar, and those were its times.
+  const roomy = rows >= ROOMY
   return (
-    <box flexDirection="column" flexGrow={1} marginTop={1} gap={1}>
+    <box
+      flexDirection="column"
+      flexGrow={1}
+      marginTop={1}
+      gap={1}
+      onSizeChange={function (this: Renderable) {
+        setRows(this.height)
+      }}
+    >
       <Panel flexGrow={1} minHeight={8}>
         {/* Show, then Open post, Fix episode and Export CSV: on a second row where one can't hold them */}
         <box flexDirection="column" marginBottom={1} flexShrink={0}>
-          <Fitted parts={videos.hint} base={DASH.faint} rows />
+          <Fitted parts={videos.hint} base={DASH.faint} rows focus="videos-show" />
         </box>
         <Table
           id="videos-table"
@@ -51,7 +66,7 @@ export function Videos() {
           onSort={(col) => s.bridge.send("sort_videos", col)}
         />
       </Panel>
-      {badges?.line?.length ? <BadgeLine parts={badges.line} how={s.init.badges_how} bg={DASH.surface} fg={DASH.muted} /> : null}
+      {badges?.line?.length && roomy ? <BadgeLine parts={badges.line} how={s.init.badges_how} bg={DASH.surface} fg={DASH.muted} /> : null}
       <Detail />
     </box>
   )

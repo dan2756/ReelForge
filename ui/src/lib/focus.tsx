@@ -19,7 +19,15 @@ export interface Focusable {
   /** The stop this one comes right before, where reading order by rows would put it in the middle of something: a
    * list in a column beside a form, which starts a row under the form's first field. */
   before?: () => string | undefined
+  /** Stops in a higher lane come after every stop in a lower one, wherever they are on screen: the drawer beside a tab
+   * (1) after the tab (0), so Tab doesn't go back and forth between the two row by row. */
+  lane?: number
 }
+
+/** How long keys are kept for a control given the keyboard before it's there, and which keys: the ones a control
+ * uses (pressing, moving through it, deleting), never the app's one-key shortcuts. */
+const EARLY_MS = 250
+const CONTROL_KEYS = new Set(["return", "enter", "space", "up", "down", "left", "right", "home", "end", "pageup", "pagedown", "delete", "backspace"])
 
 export class FocusManager {
   focused: string | null = null
@@ -28,6 +36,11 @@ export class FocusManager {
   scopes: string[] = ["app"]
   /** In each scope, what last had the keyboard there: a dialog that closes hands it back. */
   private last = new Map<string, string>()
+  /** Keys for a control given the keyboard before it is there (the drawer's Close, in the keypress that opens it): it
+   * gets them as soon as it registers, so an Enter right behind n presses Close and isn't lost. */
+  private early: KeyEvent[] = []
+  private movedAt = 0 // when the keyboard last moved: keys are kept only for a moment after (a control that never comes
+  // doesn't swallow every key after it)
   /** The scrolling areas on screen, each with its scope: Page Up and Page Down scroll one. */
   private scrolls = new Map<ScrollBoxRenderable, string>()
 
@@ -42,10 +55,17 @@ export class FocusManager {
 
   register(f: Focusable): () => void {
     this.items.set(f.id, f)
+    if (f.id === this.focused && this.early.length) {
+      // (only while they're fresh: a control that took its time to come doesn't get a press from seconds ago)
+      const keys = this.early.splice(0)
+      if (Date.now() - this.movedAt < EARLY_MS) setTimeout(() => keys.forEach((key) => this.handleKey(key)), 0)
+    }
     return () => {
       if (this.items.get(f.id) === f) {
         this.items.delete(f.id)
-        if (this.focused === f.id) this.blur()
+        // A tab laid out again (the drawer opening beside it, a window resized across a breakpoint) takes its controls
+        // away and puts them back: the one with the keyboard keeps it if it's back by the next tick.
+        if (this.focused === f.id) setTimeout(() => this.focused === f.id && !this.items.has(f.id) && this.blur(), 0)
       }
     }
   }
@@ -56,6 +76,8 @@ export class FocusManager {
 
   focus(id: string | null) {
     if (id === this.focused) return
+    this.early = []
+    this.movedAt = Date.now()
     this.focused = id
     const item = id ? this.items.get(id) : undefined
     if (item) this.last.set(item.scope, item.id)
@@ -119,7 +141,7 @@ export class FocusManager {
       if (!n || !isShown(n) || n.width <= 0 || n.height <= 0) continue
       out.push([f, n.y, n.x])
     }
-    const order = out.sort((a, b) => a[1] - b[1] || a[2] - b[2]).map((x) => x[0])
+    const order = out.sort((a, b) => (a[0].lane ?? 0) - (b[0].lane ?? 0) || a[1] - b[1] || a[2] - b[2]).map((x) => x[0])
     for (const f of [...order]) {
       const target = f.before?.()
       const at = target ? order.findIndex((o) => o.id === target) : -1
@@ -149,6 +171,13 @@ export class FocusManager {
     }
     const f = this.current
     if (f && f.scope === this.scope && f.onKey?.(key)) return true
+    if (this.focused && !this.items.has(this.focused) && CONTROL_KEYS.has(key.name) && Date.now() - this.movedAt < EARLY_MS) {
+      // (a key for a control that isn't there yet, one a control uses: kept for it. The app's own keys, n or 1-7,
+      // go on to the app as they always do.)
+      this.early.push(key)
+      key.preventDefault()
+      return true
+    }
     return this.page(key)
   }
 
@@ -193,6 +222,7 @@ function isShown(n: Renderable): boolean {
 
 export const FocusContext = createContext<FocusManager>(new FocusManager())
 export const ScopeContext = createContext<string>("app")
+export const LaneContext = createContext<number>(0)
 export const ThemeContext = createContext<Theme>(DASH)
 
 export function useTheme(): Theme {
@@ -211,6 +241,7 @@ export function useFocus(
 ) {
   const fm = useFocusManager()
   const scope = useContext(ScopeContext)
+  const lane = useContext(LaneContext)
   const ref = useRef<BoxRenderable | null>(null)
   const latest = useRef(opts)
   latest.current = opts
@@ -224,8 +255,9 @@ export function useFocus(
         input: opts.input,
         disabled: () => Boolean(latest.current.disabled),
         before: () => latest.current.before,
+        lane,
       }),
-    [fm, id, scope, opts.input],
+    [fm, id, scope, opts.input, lane],
   )
   useEffect(() => {
     if (opts.autoFocus) fm.focus(id)

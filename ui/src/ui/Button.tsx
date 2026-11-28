@@ -18,7 +18,9 @@ export interface ButtonProps {
   label: string
   /** at: the cell the pointer pressed it at; nothing when the keyboard did. */
   onPress: (at?: Cell) => void
-  variant?: "primary" | "default" | "error" | "ghost"
+  /** error: the red that does it (a dialog's Delete, Disconnect); danger: a quiet button in red words that opens the
+   * question first, so it never looks like the main one beside it. */
+  variant?: "primary" | "default" | "error" | "danger" | "ghost"
   disabled?: boolean
   /** Columns wide; by default the label and two spaces either side. */
   width?: number
@@ -52,17 +54,39 @@ export function Button(props: ButtonProps) {
     },
   })
   const width = props.width ?? Math.max(cellLen(label) + 4, props.minWidth ?? 0)
-  // the fill: a gradient for the main button, one colour for the others
+  // The fill: a gradient for the main button, one colour for the others. White words stay readable (4.5:1) all the way
+  // along it: the ember end is taken darker under them, and red ones a shade deeper than the red that marks a fall.
+  const quiet = variant === "default" || variant === "ghost" || variant === "danger"
   const stops: string[] =
-    variant === "primary" ? [...theme.accent] : variant === "error" ? [theme.bad, theme.bad] : variant === "ghost" ? [theme.bg, theme.bg] : [theme.button, theme.button]
+    variant === "primary"
+      ? [theme.accent[0], mix(theme.accent[1], "#000000", 0.3)]
+      : variant === "error"
+        ? [mix(theme.bad, "#000000", 0.25), mix(theme.bad, "#000000", 0.25)]
+        : variant === "ghost"
+          ? [theme.bg, theme.bg]
+          : [theme.button, theme.button]
   const lift = (c: string) => {
     if (disabled) return mix(c, theme.bg, 0.55)
     if (down) return mix(c, "#000000", 0.2)
-    if (hover || focused) return mix(c, "#ffffff", variant === "default" || variant === "ghost" ? 0.08 : 0.14)
+    // lit a step under the mouse or the keyboard, never so far that the words on it drop under 4.5:1 (the filled
+    // ones only darken: lighter, white on red was 4.2:1)
+    if (hover || focused) return variant === "danger" ? mix(c, "#ffffff", 0.04) : quiet ? mix(c, "#ffffff", 0.08) : mix(c, "#000000", 0.08)
     return c
   }
   const fill = stops.map(lift)
-  const fg = variant === "default" ? theme.buttonText : variant === "ghost" ? (hover || focused ? theme.text : theme.muted) : variant === "primary" ? theme.primaryText : "#ffffff"
+  const fg =
+    variant === "default"
+      ? theme.buttonText
+      : variant === "ghost"
+        ? hover || focused
+          ? theme.text
+          : theme.muted
+        : variant === "danger"
+          ? theme.bad
+          : variant === "primary"
+            ? theme.primaryText
+            : "#ffffff"
+  const accent = props.accent ?? (variant === "danger" ? theme.bad : undefined)
   const textFg = disabled ? mix(fg, fill[0]!, 0.55) : fg
   const attributes = TextAttributes.BOLD | (focused && !disabled ? TextAttributes.UNDERLINE : 0)
   const events = {
@@ -92,8 +116,8 @@ export function Button(props: ButtonProps) {
   return (
     <box ref={ref} height={1} width={inner + 2} flexShrink={props.flexShrink ?? 0} marginRight={props.marginRight} marginLeft={props.marginLeft} {...events}>
       <text wrapMode="none">
-        {props.accent && !ghost ? (
-          <span fg={disabled ? mix(props.accent, theme.bg, 0.55) : props.accent} bg={fill[0]}>
+        {accent && !ghost ? (
+          <span fg={disabled ? mix(accent, theme.bg, 0.55) : accent} bg={fill[0]}>
             ▎
           </span>
         ) : (

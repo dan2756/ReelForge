@@ -121,6 +121,9 @@ export class DashState {
   profileButton: import("@opentui/core").Renderable | null = null // the header's profile button: its menu opens under it
   compareRow: string | null = null // ... in the Compare table
   note: string | null = null // the highlighted notification
+  /** The window's keyboard (App.tsx gives it), and what had it when the drawer opened, to hand back when it closes. */
+  focus: import("../lib/focus").FocusManager | null = null
+  drawerBack: string | null = null
   caption = ""
   tags = ""
   /** The picked video (its path) with its caption and hashtags as the Python side last sent them, and what you
@@ -203,6 +206,17 @@ export class DashState {
   }
 
   toggleDrawer(open = !this.drawer) {
+    // The keyboard goes into the drawer with the same key that opens it: an Enter straight after n is the drawer's
+    // (Close, until the list is there), never the tab's under it. (Moved a moment later, it sorted the Videos table.)
+    if (open && !this.drawer && this.focus) {
+      this.drawerBack = this.focus.focused?.startsWith("notes") ? null : this.focus.focused // (not a closing drawer's own)
+      this.focus.focus("notes-close")
+    }
+    // ... and comes back with the key that closes it (n twice in one go never drew the drawer, so nothing else would)
+    if (!open && this.drawer && this.focus?.focused?.startsWith("notes")) {
+      const back = this.drawerBack
+      this.focus.focus(back && this.focus.has(back) ? back : null)
+    }
     this.set({ drawer: open })
     if (open) this.bridge.send("drawer_opened")
   }

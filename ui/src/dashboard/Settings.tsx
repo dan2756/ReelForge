@@ -98,7 +98,7 @@ export function Settings() {
   const s = useDash()
   const v = useView<SettingsView>(s.bridge, "settings")
   const [width, setWidth] = useState(0)
-  if (!v) return <Reading what="your settings" />
+  if (!v) return <Reading what="your settings" stats={false} />
   const side = width === 0 || width >= SIDE_BY_SIDE
   return (
     <Scroll flexGrow={1} scrollY>
@@ -442,7 +442,7 @@ function ProfilesPanel({ v }: { v: SettingsView }) {
             <Button
               id={`settings-delete-${row.number}`}
               label="Delete…"
-              variant="error"
+              variant="danger"
               minWidth={18}
               flexShrink={0}
               onPress={() => (v.demo ? demo() : void s.openDialog("delete_profile", s.bridge.call("delete_profile_info", row.key)))}
@@ -523,7 +523,7 @@ function DangerZone({ v }: { v: SettingsView }) {
           {what}
         </text>
       </box>
-      <Button id={id} label={label} variant="error" minWidth={18} flexShrink={0} onPress={onPress} />
+      <Button id={id} label={label} variant="danger" minWidth={18} flexShrink={0} onPress={onPress} />
     </box>
   )
   return (

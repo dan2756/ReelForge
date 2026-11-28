@@ -5,7 +5,7 @@
 import type { KeyEvent, MouseEvent, Renderable } from "@opentui/core"
 import { useEffect, useRef, useState, type ReactNode } from "react"
 import { useFocus, useTheme } from "../lib/focus"
-import { pad, type Segs } from "../lib/styled"
+import { pad, segsLen, type Segs } from "../lib/styled"
 import { mix } from "../theme"
 import { Cells } from "./Cells"
 import { Line } from "./Line"
@@ -95,20 +95,41 @@ export interface TableProps {
 
 const NARROWEST = 24 // columns the stretching column keeps in a table too narrow for all of its columns
 
-/** The columns, the stretching one widened to take whatever room the others leave. In a table too narrow for them
- * all it gives way instead, down to NARROWEST columns, so more of the numbers after it show before the table's edge
- * cuts them off. */
-export function stretched(columns: Column[], width: number, key: string): Column[] {
-  const used = columns.reduce((n, c) => n + c.width + 2, 0) + 1 // 1: the scrollbar
-  const extra = width - used
-  if (!width || !extra) return columns
-  return columns.map((c) => (c.key === key ? { ...c, width: extra > 0 ? c.width + extra : Math.max(c.width + extra, Math.min(c.width, NARROWEST)) } : c))
+/** A column as drawn: `at` is where its cells are in each row. */
+export interface Placed extends Column {
+  at: number
+}
+
+const SORTED = /[▲▼]/ // a heading the table is sorted by carries its arrow
+
+/** The columns, the stretching one widened to take whatever room the others leave. Each is at least as wide as its
+ * heading (else the ▼ of the one it's sorted by fell off the end). In a table too narrow for them all the stretching
+ * one gives way instead, down to NARROWEST columns, and if they still don't fit, whole columns after it go from the
+ * right (never the one it's sorted by), so the table's edge never cuts a number or a heading in half. (The ones
+ * before it say what a row is, a video's file name: those stay.) */
+export function stretched(columns: Column[], width: number, key: string, hold?: string | null): Placed[] {
+  const used = (cols: Placed[]) => cols.reduce((n, c) => n + c.width + 2, 0) + 1 // 1: the scrollbar
+  const fitTo = (cols: Placed[]): Placed[] => {
+    const extra = width - used(cols)
+    return cols.map((c) => (c.key === key ? { ...c, width: extra > 0 ? c.width + extra : Math.max(c.width + extra, Math.min(c.width, NARROWEST)) } : c))
+  }
+  let keep: Placed[] = columns.map((c, at) => ({ ...c, at, width: Math.max(c.width, segsLen(c.label)) }))
+  if (!width) return keep
+  let out = fitTo(keep)
+  const from = keep.findIndex((c) => c.key === key)
+  for (let i = keep.length - 1; from >= 0 && i > from && used(out) > width; i--) {
+    const c = keep[i]!
+    if (c.key === hold || SORTED.test(c.label.map((x) => x[0]).join(""))) continue // (hold: the heading the keyboard is on)
+    keep = keep.filter((x) => x !== c)
+    out = fitTo(keep)
+  }
+  return out
 }
 
 export function Table(props: TableProps) {
   const theme = useTheme()
   const [tableWidth, setTableWidth] = useState(0)
-  const columns = stretched(props.data?.columns ?? [], tableWidth, props.stretch ?? "title")
+  const all = props.data?.columns ?? []
   const rows = props.data?.rows ?? []
   const keys = rows.map((r) => r.key)
   const index = props.selected ? keys.indexOf(props.selected) : -1
@@ -166,8 +187,41 @@ export function Table(props: TableProps) {
     if (offset > most) setOffset(most)
   }, [rows.length, shown, offset])
 
+  // The headings are a stop for Tab of their own on a table that sorts, just before its rows: Left and Right pick one
+  // (every column, the ones a narrow table leaves out too: the one picked shows in place of another), Enter sorts by it.
+  const sortable = all.filter((c) => c.key && c.label.length).map((c) => c.key)
+  const [sortKey, setSortKey] = useState<string | null>(null)
+  const sortedKey = all.find((c) => SORTED.test(c.label.map((x) => x[0]).join("")))?.key
+  const pickKey = sortKey && sortable.includes(sortKey) ? sortKey : sortedKey && sortable.includes(sortedKey) ? sortedKey : (sortable[0] ?? null)
+  const sorting = useFocus(`${props.id}-sort`, {
+    before: props.id,
+    disabled: !props.onSort || !rows.length || !sortable.length,
+    onKey: (key) => {
+      const k = pickKey ? sortable.indexOf(pickKey) : -1
+      if (key.name === "left" || key.name === "right") {
+        const next = sortable[Math.min(Math.max(k + (key.name === "left" ? -1 : 1), 0), sortable.length - 1)]
+        if (next !== undefined) setSortKey(next)
+        return true
+      }
+      if ((isEnter(key) || key.name === "space") && pickKey) {
+        props.onSort?.(pickKey)
+        key.preventDefault()
+        return true
+      }
+      return false
+    },
+  })
+  // (leaving the headings forgets the pick: coming back starts on the column it's sorted by)
+  useEffect(() => {
+    if (!sorting.focused) setSortKey(null)
+  }, [sorting.focused])
+  const columns = stretched(all, tableWidth, props.stretch ?? "title", sorting.focused ? pickKey : null)
   const widths = columns.map((c) => c.width + 2)
-  const header: Segs = columns.flatMap((c) => [[" ", ""], ...pad(c.label, c.width, c.right), [" ", ""]] as Segs)
+  const header: Segs = columns.flatMap((c, i) => {
+    const label = pad(c.label, c.width, c.right)
+    const picked = sorting.focused && c.key === pickKey
+    return [[" ", ""], ...(picked ? label.map((x): Segs[number] => [x[0], `bold underline ${theme.focus} on ${theme.raised}`]) : label), [" ", ""]] as Segs
+  })
   const clickHeader = function (this: Renderable, e: MouseEvent) {
     if (!props.onSort) return
     let x = e.x - this.x
@@ -197,7 +251,7 @@ export function Table(props: TableProps) {
         setOffset((o) => Math.min(Math.max(o + d, 0), Math.max(rows.length - shown, 0)))
       }}
     >
-      <box height={1} flexShrink={0} onMouseDown={clickHeader}>
+      <box ref={sorting.ref} height={1} flexShrink={0} onMouseDown={clickHeader}>
         <Line segs={header} base={theme.faint} />
       </box>
       <box
@@ -219,7 +273,7 @@ export function Table(props: TableProps) {
             const at = offset + i
             const here = at === index && (focused || props.cursor !== false)
             const bg = rowBg(theme, here, focused, hover === at && row.key !== null, Boolean(props.zebra) && at % 2 === 1)
-            const cells: Segs = columns.flatMap((c, j) => [j ? [" ", ""] : edge(theme, here, focused, bg), ...pad(row.cells[j] ?? [], c.width, c.right), [" ", ""]] as Segs)
+            const cells: Segs = columns.flatMap((c, j) => [j ? [" ", ""] : edge(theme, here, focused, bg), ...pad(row.cells[c.at] ?? [], c.width, c.right), [" ", ""]] as Segs)
             return (
               <box
                 key={`${row.key ?? "row"}-${at}`}

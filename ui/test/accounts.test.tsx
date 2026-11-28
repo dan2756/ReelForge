@@ -11,7 +11,7 @@ import { headless, type Headless } from "../scripts/headless"
 import { clickText, find } from "../scripts/shots"
 import { ROOT } from "../src/bridge"
 import type { AccountsView } from "../src/dashboard/types"
-import { DASH } from "../src/theme"
+import { DASH, mix } from "../src/theme"
 import { toasts } from "../src/ui/Panels"
 
 setDefaultTimeout(40_000)
@@ -218,7 +218,7 @@ describe("stats from before a handle changed", () => {
     expect(flat(h)).toContain("If you renamed the account, keep them")
     expect(flat(h)).toContain("after ReelForge saves a copy of the whole stats database beside it")
     expect(frame(h)).toMatch(/▐ Cancel ▌ ▐ Keep them ▌ ▐ Forget @oldname's stats ▌/)
-    expect(fill(h, "Forget @oldname's stats")).toBe(DASH.bad)
+    expect(fill(h, "Forget @oldname's stats")).toBe(mix(DASH.bad, "#000000", 0.25)) // (deep enough for white words)
     expect(fill(h, "Keep them")).not.toBe(DASH.bad)
     h.t.mockInput.pressKey("RETURN") // Cancel has the keyboard
     await h.settle(500)

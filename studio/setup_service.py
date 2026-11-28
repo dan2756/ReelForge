@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import json
 import os
+import sys
 import traceback
 from pathlib import Path
 
@@ -124,8 +125,18 @@ class Setup(Service):
     def show_items(self, items: list[setup_flow.Item]) -> None:
         self.items = items
         intro = seg_line(("Let's get ReelForge ready. ", "bold"),
-                         ("Everything goes into this folder; nothing else on your computer changes:\n", ""),
-                         (str(P.ROOT), MUTED))
+                         ("Everything downloads into this folder:\n", ""),
+                         (str(P.ROOT), MUTED),
+                         # what else changes, named as studio/command.py does it: Windows puts bin\ on the user PATH;
+                         # macOS/Linux link the command into ~/.local/bin and add that to the shell's startup file
+                         # only if it isn't on the PATH yet. The shortcut goes where this system keeps them.
+                         ("\nOutside it, only what's ticked: "
+                          + ("the reelforge command is put on your PATH" if sys.platform == "win32" else
+                             "the reelforge command is linked into ~/.local/bin (and, only if that isn't on your PATH "
+                             "yet, a line adds it in your shell's startup file)")
+                          + ", and ReelForge's shortcut goes "
+                          + {"win32": "on your desktop", "darwin": "in Applications"}.get(sys.platform, "in your app menu")
+                          + ".", ""))
         if tools.path_too_long():
             intro.append([f"\nThis folder's path is {len(str(P.ROOT))} characters long, too deep for some of "
                           "Blender's files. Move it somewhere shorter (e.g. C:\\ReelForge) first.", f"bold {WARN}"])

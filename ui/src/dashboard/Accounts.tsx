@@ -106,7 +106,7 @@ function Status({ panel: p }: { panel: AccountPanelView }) {
       }}
     >
       <Line segs={line} flexGrow={1} />
-      {out ? <Line segs={out} /> : null}
+      {out ? <Line segs={out} focus={`disconnect-${p.key}`} /> : null}
     </box>
   )
 }
@@ -180,8 +180,10 @@ function Connected({ panel: p }: { panel: AccountPanelView }) {
     <>
       {/* on one row while they fit, else on under themselves: a short window never loses a button */}
       <box flexDirection="row" flexWrap="wrap" marginTop={1} flexShrink={0}>
+        {/* the main button only while a log-in is what it waits for: on a platform that's reading, Log in again is
+            one choice among the others */}
         {p.logs_in ? (
-          <Button id={`login-${p.key}`} label={p.login_label ?? "Log in"} variant="primary" marginRight={1} onPress={() => s.bridge.send("login", p.key)} />
+          <Button id={`login-${p.key}`} label={p.login_label ?? "Log in"} variant={p.state === "on" ? "default" : "primary"} marginRight={1} onPress={() => s.bridge.send("login", p.key)} />
         ) : null}
         {p.state === "on" ? (
           <>

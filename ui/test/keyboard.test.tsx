@@ -10,6 +10,7 @@ import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { headless, type Headless } from "../scripts/headless"
+import { tabToTable } from "../scripts/shots"
 import { ROOT } from "../src/bridge"
 import { DASH } from "../src/theme"
 import { toasts } from "../src/ui/Panels"
@@ -154,8 +155,7 @@ describe("Page Up and Page Down", () => {
     // which row is where follows the demo's views, from one minute to the next. (By the title alone, the highlight
     // on "● IG  What if your coffee …", six rows under "● TT  What if your coffee …", read as not having moved.)
     const drawn = h.bridge.view<{ rows: { cells: [string, string][][] }[] }>("videos")!.rows.map((r) => `${r.cells[0]![0]![0].padEnd(4)}  ${r.cells[1]![0]![0].slice(0, 20)}`)
-    h.t.mockInput.pressKey("TAB")
-    await h.settle(150)
+    await tabToTable(h, DASH.focus) // (the chips above the table and its headings come first)
     h.t.mockInput.pressKey(PAGE_DOWN)
     await h.settle(300)
     const lit = frame(h).split("\n").find((r) => r.includes("▌●")) ?? ""

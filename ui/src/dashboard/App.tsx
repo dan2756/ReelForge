@@ -22,7 +22,7 @@ import { ToastStack, toasts } from "../ui/Panels"
 import { Accounts } from "./Accounts"
 import { Compare } from "./Compare"
 import { Dialogs } from "./Dialogs"
-import { Drawer } from "./Drawer"
+import { Drawer, drawerBeside, DRAWER_WIDTH } from "./Drawer"
 import { Overview } from "./Overview"
 import { ProfileButton } from "./Profiles"
 import { Publish } from "./Publish"
@@ -36,6 +36,7 @@ import { Videos } from "./Videos"
 export function DashboardApp({ bridge, init, quit, nav }: { bridge: Bridge; init: Init; quit: (code?: number, result?: object) => void; nav?: Nav }) {
   const state = useMemo(() => new DashState(bridge, init, quit, nav), [bridge, init, quit, nav])
   const focus = useMemo(() => new FocusManager(), [])
+  state.focus = focus
   useEffect(() => {
     const offs = [
       bridge.on("toast", (t) => toasts.add(t)),
@@ -105,6 +106,10 @@ function Window({ focus }: { focus: FocusManager }) {
  * where its button is) and comes up out of the window's colour. */
 function TabContent() {
   const s = useDash()
+  const { width } = useTerminalDimensions()
+  // the open drawer's room, where the window has enough to keep the tab beside it: the tab lays itself out again in
+  // what's left instead of being covered
+  const aside = s.drawer && drawerBeside(width) ? DRAWER_WIDTH + 2 : 0
   const at = s.order.indexOf(s.tab)
   const i = at < 0 ? s.order.length : at
   const last = useRef(i)
@@ -116,7 +121,7 @@ function TabContent() {
   const shift = Math.round((1 - p) * 3) * dir
   const veil = Math.round((1 - p) * 0xd0)
   return (
-    <box flexDirection="column" flexGrow={1} paddingLeft={1 + Math.max(shift, 0)} paddingRight={1 + Math.max(-shift, 0)}>
+    <box flexDirection="column" flexGrow={1} paddingLeft={1 + Math.max(shift, 0)} paddingRight={1 + Math.max(-shift, 0) + aside}>
       {s.tab === "overview" && <Overview />}
       {s.tab === "videos" && <Videos />}
       {s.tab === "compare" && <Compare />}
@@ -260,7 +265,11 @@ function Refreshed({ words = false, room, beside }: { words?: boolean; room: num
   const s = useDash()
   const v = useView<{ ago: string; reading: string }>(s.bridge, "refreshed")
   if (!v) return null
-  const text = v.reading ? (!words ? "reading…" : cellLen(v.reading) <= room ? v.reading : "refreshing…") : words ? `updated ${v.ago}` : v.ago
+  // ("updated 0m ago" read like a clock that had stopped; under the signs, "now": "just now" ran into the bell)
+  const ago = /^0m ago$/.test(v.ago) ? (words ? "just now" : "now") : v.ago
+  // (under the signs, a column clear of the bell: "reading…" filled the room to its edge and touched it)
+  const narrow = cellLen("reading…") < room ? "reading…" : "reading"
+  const text = v.reading ? (!words ? narrow : cellLen(v.reading) <= room ? v.reading : "refreshing…") : words ? `updated ${ago}` : ago
   if (beside)
     return cellLen(text) + 2 <= room ? (
       <text fg={v.reading ? MARK : DASH.faint} wrapMode="none" selectable={false} flexShrink={0} marginLeft={2}>
@@ -458,11 +467,11 @@ function Bell() {
 /** The keys at the foot of the window, with as many tabs as there are along the top, each with how soon it goes when
  * the window is too narrow for them all (the highest first: the help, which lists every key, stays longest). */
 const keysFor = (tabs: number): [string, string, number][] => [
-  ["Tab", "next button", 6],
+  ["Tab", "move", 5],
   [`1-${tabs}`, "tabs", 1],
   [PUBLISH_KEY, "publish", 2],
   ["r", "refresh", 3],
-  ["n", "notifications", 5],
+  ["n", "notifications", 6], // (the bell and the profile button are on screen to click: these go first)
   ["p", "profiles", 4],
   ["?", "help", 0],
 ]

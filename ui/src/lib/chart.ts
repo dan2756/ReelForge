@@ -334,12 +334,23 @@ function markLabel(text: string, width = 28): string {
     .trim()
 }
 
+const MARK_MIN = 4 // the shortest a mark's label gets: "Moon…"
+
+/** A label in `room` columns, "…" included, cut after its last whole word that fits; "" where even its first word
+ * doesn't. */
+function shorten(text: string, room: number): string {
+  const head = text.slice(0, room - 1)
+  const cut = text[room - 1] === " " ? head : head.slice(0, Math.max(head.lastIndexOf(" "), 0))
+  return cut.trim() ? cut.trimEnd() + "…" : ""
+}
+
 /** Dotted lines where videos went up (through empty cells only), each labelled along the top row.
  *
  * Marks that land within a couple of columns of each other share one line and one label. A label reads to the right
  * of its mark, or to the left when there's no room on the right. When the labels don't all fit, they're all shortened
- * alike (down to three letters and "…") until every mark has one; a mark with no room even then is left out, so there
- * is never an arrow that doesn't say what it points at. */
+ * alike, at a space ("colour…" for "colour disappeared"), until every mark has one, but always to a whole word at
+ * least ("fricti…" and "wor…" said nothing); a mark with no room even for that is left out, so there is never an
+ * arrow that doesn't say what it points at. */
 function marksOn(canvas: Canvas, lay: Layout, marks: Mark[]): void {
   const groups: [number, string[]][] = []
   for (const m of [...marks].sort((a, b) => a.x - b.x)) {
@@ -369,11 +380,15 @@ function marksOn(canvas: Canvas, lay: Layout, marks: Mark[]): void {
       const roomR = Math.min(cap, text.length, right - 2)
       const roomL = Math.min(cap, text.length, left - 2)
       const keep = Math.max(roomR, roomL)
-      if (!text || keep < Math.min(4, text.length)) {
+      if (!text || keep < Math.min(MARK_MIN, text.length)) {
         out.push(null)
         return
       }
-      const short = keep >= text.length ? text : text.slice(0, keep - 1).trimEnd() + "…"
+      const short = keep >= text.length ? text : shorten(text, keep)
+      if (!short) {
+        out.push(null)
+        return
+      }
       const spot: [string, number] = roomR >= keep ? ["▼ " + short, c] : [short + " ▼", c - short.length - 1]
       out.push(spot)
       end = spot[1] + spot[0].length
@@ -383,7 +398,7 @@ function marksOn(canvas: Canvas, lay: Layout, marks: Mark[]): void {
 
   const longest = Math.max(...texts.map((t) => t.length))
   let best = placeAll(texts.map(() => longest))
-  for (let cap = longest - 1; cap > 3; cap--) {
+  for (let cap = longest - 1; cap >= MARK_MIN; cap--) {
     // too crowded: shorten them all alike (the last one can use what's left)
     if (best.every(Boolean)) break
     const trial = placeAll([...texts.slice(1).map(() => cap), longest])
@@ -419,7 +434,7 @@ export function bars(
   xaxis = true,
   style: BarStyle = {},
 ): Drawn {
-  xaxis = xaxis && h >= 5
+  xaxis = xaxis && h >= 4 // (in four rows, two of chart and the times under them: without them a short chart said nothing of when)
   const grow = Math.min(Math.max(style.grow ?? 1, 0), 1)
   const totals = Array.from({ length: slots }, (_, i) =>
     series.reduce((sum, s) => {
@@ -610,7 +625,7 @@ export function lines(
   xaxis = true,
   style: BarStyle = {},
 ): Drawn {
-  xaxis = xaxis && h >= 5
+  xaxis = xaxis && h >= 4 // (in four rows, two of chart and the times under them: without them a short chart said nothing of when)
   const ys = series.flatMap((s) => (s.ys ?? []).filter(Number.isFinite))
   let [lo, hi] = ys.length ? (zero ? [0, Math.max(...ys)] : hug(ys)) : [0, 1]
   if (marks.length) {
@@ -681,4 +696,4 @@ export function slotAtX(lay: Layout | null, x: number): number | null {
 }
 
 /** The pieces the tests look at directly. */
-export const internals = { stack, marksOn, layout, hug }
+export const internals = { stack, marksOn, layout, hug, shorten }

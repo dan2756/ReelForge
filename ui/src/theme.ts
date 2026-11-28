@@ -39,7 +39,7 @@ export const DASH: Theme = {
   border: "#252a33",
   text: "#e8eaed",
   muted: "#8c939e",
-  faint: "#5d6470",
+  faint: "#7a828f", // 4.6:1 on a panel: an axis or a label reads
   primary: "#ef3f3a",
   primaryText: "#ffffff",
   accent: EMBER,

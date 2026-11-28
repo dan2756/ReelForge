@@ -29,8 +29,9 @@ order they're shown, **u** opens Publish (the green button at the top right), **
 refresh, **n** opens and closes the notifications, **p** opens the profile menu, **Tab** moves between buttons,
 lists and fields (**Enter** presses, the arrows move through a list) and scrolls what it lands on into view,
 **Page Up** and **Page Down** scroll a tab or a dialog that is longer than the window, **Esc** closes the drawer or
-a dialog or leaves a text field, and **Ctrl+Q** quits. A few things are still for the mouse only: the chips on a
-line (a chart's ranges, Show on Videos, Remove, Disconnect, Mark all read) and a table's headings.
+a dialog or leaves a text field, and **Ctrl+Q** quits. A line of chips (a chart's ranges, Show on Videos, Remove,
+Disconnect, Mark all read) and a table's headings are one Tab stop each: **Left** and **Right** pick one, **Enter**
+presses it.
 
 The window is an [OpenTUI](https://github.com/anomalyco/opentui) app (`ui/` in the ReelForge folder), run by Bun; setup
 puts Bun in `tools/bun` and the window's packages in `ui/node_modules`, and ReelForge gets them again by itself if

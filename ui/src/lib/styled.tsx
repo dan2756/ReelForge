@@ -136,9 +136,17 @@ export function wrappedRows(text: string, width: number): number {
   return rows
 }
 
-/** Pad the segments with spaces to `width` columns. */
+/** Pad the segments with spaces to `width` columns. Words too long for it end in "…" where they're cut (a title cut
+ * mid-word with nothing to say so read as a mistake); a number on the right is only ever cut, never given one. */
 export function pad(segs: Segs, width: number, right = false): Segs {
   const n = segsLen(segs)
+  if (n > width && !right && width > 1) {
+    const cut = truncate(segs, width - 1)
+    const last = cut.at(-1)
+    const tail = (last?.[0] ?? "").trimEnd()
+    const out: Segs = [...cut.slice(0, -1), ...(tail ? [(last?.[2] ? [tail, last[1] ?? "", last[2]] : [tail, last?.[1] ?? ""]) as Seg] : []), ["…", last?.[1] ?? segs[0]?.[1] ?? ""]]
+    return pad(out, width)
+  }
   if (n >= width) return truncate(segs, width)
   const space: Seg = [" ".repeat(width - n), ""]
   return right ? [space, ...segs] : [...segs, space]

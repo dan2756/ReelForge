@@ -469,8 +469,10 @@ export const READING = { lateMs: 10_000 }
  * empty table or a chart with nothing in it, which read as "you have none"). A view that still hasn't come after ten
  * seconds isn't coming by itself: the Python side tripped over making it, and said so in a pop-up that has gone by
  * now. The line then says that it is taking too long, and what to do. inside: in a panel or the drawer, which have
- * their own space round it (by itself it sits where a tab's first panel would). */
-export function Reading({ what, inside }: { what: string; inside?: boolean }) {
+ * their own space round it (by itself it sits where a tab's first panel would). stats: what's being read comes with
+ * the stats, so r (which reads them again) is the thing to try; on the others it isn't, and the line doesn't say so.
+ * again: what asks for this one again, where that isn't opening its tab again (the drawer's list). */
+export function Reading({ what, inside, stats = true, again }: { what: string; inside?: boolean; stats?: boolean; again?: string }) {
   const theme = useTheme()
   const [late, setLate] = useState(false)
   useEffect(() => {
@@ -482,7 +484,7 @@ export function Reading({ what, inside }: { what: string; inside?: boolean }) {
       <text fg={theme.muted} wrapMode="none">{`Reading ${what}…`}</text>
       {late ? (
         <text fg={theme.warn} wrapMode="word">
-          This is taking longer than it should. Press r to read again, or open another tab and come back. If it stays like this, close ReelForge and run: reelforge doctor
+          {`This is taking longer than it should. ${again ?? (stats ? "Press r to read again, or open another tab and come back." : "Open another tab and come back.")} If it stays like this, close ReelForge and run: reelforge doctor`}
         </text>
       ) : null}
     </box>

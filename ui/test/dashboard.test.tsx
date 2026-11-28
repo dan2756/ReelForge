@@ -8,7 +8,7 @@ import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { headless, type Headless } from "../scripts/headless"
-import { clickText, find } from "../scripts/shots"
+import { clickText, find, tabToTable } from "../scripts/shots"
 import { ROOT } from "../src/bridge"
 import { DRAWER_WIDTH } from "../src/dashboard/Drawer"
 import { TILE_ROWS } from "../src/dashboard/Overview"
@@ -263,7 +263,7 @@ describe("the header in a narrow window", () => {
   test("the keys at the foot go one at a time as the window narrows, the help last", async () => {
     const h = await window("overview", [180, 24])
     const bar = () => rows(h)[23]!.trim().replace(/^DEMO\s+/, "")
-    const ALL = "Tab next button   1-7 tabs   u publish   r refresh   n notifications   p profiles   ? help"
+    const ALL = "Tab move   1-7 tabs   u publish   r refresh   n notifications   p profiles   ? help"
     expect(bar()).toBe(ALL)
     let last = ALL
     for (const w of [100, 90, 80, 70, 60, 50, 40]) {
@@ -491,8 +491,7 @@ describe("tables and charts", () => {
       return lines.slice(head + 1).findIndex((r) => r.includes("▌●"))
     }
     expect(highlighted()).toBe(0)
-    h.t.mockInput.pressKey("TAB") // the table has the keyboard
-    await h.settle(200)
+    await tabToTable(h, DASH.focus) // the table has the keyboard
     for (let i = 0; i < 2; i++) {
       h.t.mockInput.pressArrow("down")
       await h.settle(200)
@@ -670,6 +669,51 @@ describe("the drawer", () => {
     await press(h, "escape")
     expect(frame(h)).not.toContain("NOTIFICATIONS")
   })
+
+  test("n takes the keyboard with it at once: an Enter straight after is the drawer's, not the tab's under it", async () => {
+    // (The keyboard moved in a moment after the drawer opened: n then Enter, fast, sorted the Videos table.)
+    open = await headless("dashboard", { demo: true, only_demos: true, tab: "videos" }, 180, 50, {
+      REELFORGE_BRIDGE_PRELOAD: join(ROOT, "ui", "test", "notes_preload.py"),
+    })
+    const h = open
+    await h.settle(2500)
+    const sorted = () => (rows(h).find((r) => /[▲▼]/.test(r)) ?? "").match(/\S+ [▲▼]/)?.[0] // (Enter on it again flips ▼ to ▲)
+    const before = sorted()
+    // Tab to the headings, where Enter sorts: the sorted one is lit in the focus colour once they have the keyboard
+    const lit = () => h.t.captureSpans().lines.some((l) => l.spans.some((sp) => /[▲▼]/.test(sp.text) && hex(sp.fg) === DASH.focus))
+    for (let i = 0; i < 6 && !lit(); i++) {
+      h.t.mockInput.pressKey("TAB")
+      await h.settle(150)
+    }
+    expect(lit()).toBe(true)
+    h.t.mockInput.pressKey("n")
+    h.t.mockInput.pressKey("RETURN") // no pause at all: before the drawer's Close is even there
+    await h.settle(600)
+    expect(sorted()).toBe(before) // not the tab's...
+    expect(frame(h)).not.toContain("NOTIFICATIONS") // ... the drawer's: its Close, the first thing it gives the keyboard
+  })
+
+  test("... while the window's own keys go on to the window: n then n, with no pause, opens and closes it", async () => {
+    // (Keys kept for the drawer's Close until it's there are only the ones a control uses: n and 1-7 aren't.)
+    open = await headless("dashboard", { demo: true, only_demos: true, tab: "videos" }, 180, 50, {
+      REELFORGE_BRIDGE_PRELOAD: join(ROOT, "ui", "test", "notes_preload.py"),
+    })
+    const h = open
+    await h.settle(2500)
+    const lit = () => h.t.captureSpans().lines.some((l) => l.spans.some((sp) => /[▲▼]/.test(sp.text) && hex(sp.fg) === DASH.focus))
+    for (let i = 0; i < 6 && !lit(); i++) {
+      h.t.mockInput.pressKey("TAB") // the headings have the keyboard
+      await h.settle(150)
+    }
+    expect(lit()).toBe(true)
+    h.t.renderer.stdin.emit("data", Buffer.from("nn")) // in one read, as a quick hand or key repeat sends them
+    await h.settle(600)
+    expect(frame(h)).not.toContain("NOTIFICATIONS")
+    expect(lit()).toBe(true) // and the keyboard is back on them
+    h.t.renderer.stdin.emit("data", Buffer.from("n3")) // the third tab along
+    await h.settle(600)
+    expect(activeTab(h)).toBe("Compare")
+  })
 })
 
 describe("dialogs", () => {
@@ -746,9 +790,9 @@ describe("profiles", () => {
 
   test("when the stats were read sits under Refresh at the top, and the bar at the foot doesn't list the platforms", async () => {
     for (const [w, ago] of [
-      [180, /^updated \d+m ago/],
-      [122, /^\d+m ago/],
-      [100, /^\d+m ago/],
+      [180, /^updated (\d+m ago|just now)/], // (a read under a minute ago is "just now")
+      [122, /^(\d+m ago|now)/],
+      [100, /^(\d+m ago|now)/],
     ] as const) {
       const h = await window("overview", [w, 30], false, { screenshots: true })
       const top = rows(h)
@@ -759,7 +803,7 @@ describe("profiles", () => {
       expect(bar).toContain("u publish")
       expect(bar).toMatch(/\? help\s*$/) // the help, which lists every key, is the last to go
       expect(bar).toContain("1-7 tabs   u publish   r refresh   n notifications   p profiles   ? help")
-      if (w === 180) expect(bar).toContain("Tab next button   1-7 tabs")
+      if (w === 180) expect(bar).toContain("Tab move   1-7 tabs")
       await open?.close()
       open = null
     }

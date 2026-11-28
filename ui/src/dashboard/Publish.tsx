@@ -63,12 +63,12 @@ function Files({ rows }: { rows?: number }) {
     <Panel flexGrow={rows ? undefined : 1} flexShrink={rows ? 0 : 1} paddingX={1}>
       {files ? (
         <box height={1} marginBottom={1} paddingLeft={1} flexShrink={0}>
-          <Line segs={files.heading} base={DASH.faint} />
+          <Line segs={files.heading} base={DASH.faint} focus="files-tools" />
         </box>
       ) : (
         // (before the list has come: an empty list here would say "no videos yet", with the mascot asleep over it)
         <box paddingLeft={1} marginBottom={1} flexShrink={0}>
-          <Reading what="your videos" inside />
+          <Reading what="your videos" inside stats={false} />
         </box>
       )}
       <OptionList

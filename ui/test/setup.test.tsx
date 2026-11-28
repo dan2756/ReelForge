@@ -206,7 +206,7 @@ describe("the frame", () => {
     for (let i = 0; i < 50 && !find(h, text); i++) await h.settle(100)
   }
   const SCREENS: [string, string, string[], string, (h: Headless) => Promise<void>][] = [
-    ["the tools", "tools", ["Set up (about 570 MB)", "Skip for now"], "Let's get ReelForge ready. Everything goes into this folder", (h) => waitFor(h, "Desktop shortcut")],
+    ["the tools", "tools", ["Set up (about 570 MB)", "Skip for now"], "Let's get ReelForge ready. Everything downloads into this folder", (h) => waitFor(h, "Desktop shortcut")],
     ["the downloads", "tools", ["Next: your channel|Continue", "Check again?"], "Sound library", async (h) => {
       await waitFor(h, "Desktop shortcut")
       await clickText(h, "Skip for now", 2)

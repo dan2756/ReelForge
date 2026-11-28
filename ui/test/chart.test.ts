@@ -228,7 +228,7 @@ describe("lines and marks", () => {
     }
   })
 
-  test("crowded marks are shortened, not dropped", () => {
+  test("crowded marks are shortened at a word, never to a stub: one with no room for a word is left out", () => {
     const canvas = new Canvas(18, 6)
     const lay = new Layout(2, 18, 6, 0, 10, 5)
     internals.marksOn(canvas, lay, [
@@ -236,8 +236,12 @@ describe("lines and marks", () => {
       { x: 12.2, label: "raindrop size" },
     ])
     const top = plain(canvas.row(0))
-    expect(top.split("▼").length - 1).toBe(2)
-    expect(top.startsWith("▼ wor") && top.includes("▼ rai")).toBe(true)
+    // ("▼ wor…" and "▼ rai…" said nothing)
+    expect(top.split("▼").length - 1).toBe(1)
+    expect(top.startsWith("▼ world dropped")).toBe(true)
+    expect(internals.shorten("colour disappeared", 9)).toBe("colour…")
+    expect(internals.shorten("friction", 7)).toBe("") // no stub: the mark is left out
+    expect(internals.shorten("Moon twice as close", 9)).toBe("Moon…")
   })
 
   test("a mark with no room is left out", () => {

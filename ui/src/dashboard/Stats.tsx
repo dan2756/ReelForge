@@ -161,12 +161,12 @@ function Controls({ view, width }: { view: TotalsView | undefined; width: number
     <box flexDirection="row" height={1} flexShrink={0} paddingLeft={1}>
       {pills}
       <box flexGrow={1} />
-      <Line segs={ranges} />
+      <Line segs={ranges} focus="stats-ranges" />
     </box>
   ) : (
     <box flexDirection="column" flexShrink={0} paddingLeft={1} gap={1}>
       {pills}
-      <Line segs={ranges} />
+      <Line segs={ranges} focus="stats-ranges" />
     </box>
   )
 }

@@ -73,6 +73,16 @@ export async function clickText(h: Headless, text: string, dx = 1): Promise<void
   await h.settle(500)
 }
 
+/** Tab until a table has the keyboard: its highlighted row's edge (▌) is lit in the focus colour. The chips above a
+ * table and its headings are stops of their own, so it is a few presses from the top. */
+export async function tabToTable(h: Headless, focus: string, most = 8): Promise<void> {
+  const lit = () => h.t.captureSpans().lines.some((l) => l.spans.some((sp) => sp.text === "▌" && hex(sp.fg) === focus))
+  for (let i = 0; i < most && !lit(); i++) {
+    h.t.mockInput.pressKey("TAB")
+    await h.settle(150)
+  }
+}
+
 async function waitForItems(h: Headless) {
   for (let i = 0; i < 50 && !find(h, "Desktop shortcut"); i++) await h.settle(100)
 }

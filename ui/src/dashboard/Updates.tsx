@@ -24,7 +24,7 @@ export function Updates() {
   const [room, setRoom] = useState<[number, number]>([0, 0])
   // the mascot beside the panels when they keep 70 columns and he has his rows
   const mascot = room[0] - MASCOT.width - 2 >= 70 && room[1] >= MASCOT.height
-  if (!u) return <Reading what="which version you have" />
+  if (!u) return <Reading what="which version you have" stats={false} />
   return (
     <box flexDirection="column" flexGrow={1}>
       <box
@@ -61,13 +61,19 @@ export function Updates() {
                 <Lines segs={step.step} />
               </box>
             ) : null}
+            {/* what an update changes, with the buttons that do it (under the panels it ran into the status bar) */}
+            {u?.how?.length ? (
+              <box marginTop={1} flexShrink={0}>
+                <Wrapped segs={u.how.map(([t, st, a]) => (a ? [t, st, a] : [t, st || DASH.muted]))} />
+              </box>
+            ) : null}
           </Panel>
           <Panel marginTop={1} flexGrow={1}>
             <text fg={DASH.text} attributes={TextAttributes.BOLD} flexShrink={0} marginBottom={1}>
               WHAT'S NEW
             </text>
             <Scroll flexGrow={1} scrollY>
-              <Markdown text={u?.notes ?? ""} spaced />
+              <Markdown text={notesBody(u?.notes ?? "")} spaced />
             </Scroll>
           </Panel>
         </box>
@@ -77,13 +83,15 @@ export function Updates() {
           </box>
         ) : null}
       </box>
-      {u?.how?.length ? (
-        <box marginTop={1} flexShrink={0}>
-          <Wrapped segs={u.how} />
-        </box>
-      ) : null}
     </box>
   )
+}
+
+/** The release notes under the panel's WHAT'S NEW: their own first heading left out when it says the same. */
+export function notesBody(notes: string): string {
+  const [first, ...rest] = notes.replace(/^\s+/, "").split("\n")
+  const heading = /^#+\s*(.*)$/.exec(first ?? "")?.[1]
+  return heading && heading.trim().replace(/[’']/g, "'").toLowerCase() === "what's new" ? rest.join("\n").replace(/^\s+/, "") : notes
 }
 
 /** The mascot for where the update is: each change is a fresh one, so what he does once plays again next time. */

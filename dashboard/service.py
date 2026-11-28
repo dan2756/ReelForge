@@ -959,6 +959,8 @@ class Dashboard(StatsTab, SettingsTab, YouTubeApiTab, PostingTab, Service):
             self.update_posting(fresh=True)  # the pipeline may have checked or reviewed the picked video since
         elif tab == "settings":
             self.update_settings()
+        elif tab == "updates":
+            self.show_update()  # (a view that never came: opening the tab again asks for it again)
 
     def set_status(self, text: str) -> None:
         self.status = text
@@ -1340,7 +1342,9 @@ class Dashboard(StatsTab, SettingsTab, YouTubeApiTab, PostingTab, Service):
             title.append(f"━ {label}", "strike #4a515c" if off else (f"bold {color}" if which == "this" else color),
                          act("toggle_curve", which))
             title.append("  ")
-        title.append(f" {(post['title'] or '')[:50]} · {fmt_num(post['views'])} views", MUTED)
+        # the name, then its views as an aside the window drops whole before it cuts the name (at a word, with "…")
+        title.append(f" {post['title'] or ''}", MUTED)
+        title.append(f" · {fmt_num(post['views'])} views", MUTED)
         empty = None
         if not any(s["xs"] for s in series):
             empty = ("Both lines are hidden: click one above to show it." if len(self.hidden_curves) == 2
@@ -1384,10 +1388,10 @@ class Dashboard(StatsTab, SettingsTab, YouTubeApiTab, PostingTab, Service):
         for e in episodes:
             count = len(on.get(e["id"], ()))
             if self.episode_sort == "views":  # each one's views beside it, so the order explains itself
-                label = Text(trends.distinct_title(e["title"], titles)[:27].ljust(27))
+                label = Text(_short(trends.distinct_title(e["title"], titles), 27).ljust(27))
                 label.append(f" {fmt_num(views.get(e['id'], 0)):>6}", "bold")
             else:
-                label = Text(trends.distinct_title(e["title"], titles)[:30].ljust(30))
+                label = Text(_short(trends.distinct_title(e["title"], titles), 30).ljust(30))
             label.append(f" {count}/{len(self.platforms)}", GOOD if count == len(self.platforms) else MUTED)
             items.append({"id": f"ep-{e['id']}", "lines": [label.json()]})
         ids = [i["id"] for i in items]

@@ -74,8 +74,10 @@ click on the highlighted row) opens it. Page Up and Page Down scroll a tab or a 
 window. In the ReelForge window 1-7 open the tabs in the order they're shown (the Settings tab's Tab order changes
 it), u opens Publish (the green button at the right of the header), r / R refresh, n opens the notifications, p
 the profile menu and ? the help, except while a text field has the keyboard; Esc leaves the field, closes a dialog
-or the drawer. Ctrl+Q quits. The chips on a line (a chart's ranges and its key, Show on the Videos tab, Remove,
-Disconnect, Mark all read) and a table's headings are still mouse only.
+or the drawer. Ctrl+Q quits. A line of chips (a chart's ranges and its key, Show on the Videos tab, Remove,
+Disconnect, Mark all read) is one stop for Tab, and so are a sorting table's headings: Left and Right pick a chip or a
+heading, Enter or Space presses it (sorts by it). n puts the keyboard in the notifications drawer and Esc gives it
+back; a window with room keeps the tab beside the open drawer, laid out again in what's left.
 
 ## Posting to YouTube through its API
 
