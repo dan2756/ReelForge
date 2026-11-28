@@ -108,13 +108,14 @@ channel change.
 
 ## Inside ReelForge
 
-Seven tabs run along the top: Overview, Videos, Compare, Stats, Accounts, Settings and Updates, in any order you like
-(pick it on the Settings tab). **Publish**, where your finished videos wait, is the green button at the top right.
-Open any of them straight from a terminal by name, like `reelforge publish`, or a tab by where it sits, from
-`reelforge 1` at the far left to `reelforge 7`. It works with the mouse or the keyboard: **1**-**7** open the
-tabs in the order they're shown, **u** opens Publish, **r** refreshes your stats, **n** opens the notifications,
-**p** opens your profiles, **?** the help, **Tab** moves between buttons and fields, **Enter** presses, **Esc**
-closes, and **Page Up** and **Page Down** scroll a tab or a dialog that is longer than the window.
+Seven tabs run along the top: Overview, Videos, Compare, Stats, Accounts, Settings and Updates, in any order you
+like (pick it on the Settings tab). **Publish**, where your finished videos wait, is the green button at the top
+right. Open any of them straight from a terminal by name, like `reelforge publish`, or a tab by where it sits, from
+`reelforge 1` at the far left to `reelforge 7`. It works with the mouse or the keyboard: **1**-**7** open the tabs
+in the order they're shown, **u** opens Publish, **r** refreshes your stats, **n** opens the notifications, **p**
+opens your profiles, **?** the help, **Tab** moves between buttons, fields, rows of choices and table headings, the
+arrows move along a row, **Enter** presses, **Esc** closes, and **Page Up** and **Page Down** scroll a tab or a
+dialog that is longer than the window.
 
 The window is calm and dark, so your numbers stand out: each platform keeps its own colour (TikTok cyan, YouTube red,
 Instagram purple, X white), green and red show what went up and down, and amber marks where each video went up.
@@ -133,10 +134,11 @@ your views and likes, and your views hour by hour (on All platforms, each platfo
 badges, then the views, followers and likes you gained each hour (or each few hours, or day: pick 24H, 48H, 7D or
 30D), stacked by platform, with a mark where each video went up. Hours your computer was off are filled in with an
 estimate, hatched. Point at a bar to read its numbers, and click a platform's name to hide it. Beside the charts are
-your top videos (with their views 12 hours in) and how the latest one is doing. The bell at the top right
-collects milestones, new videos ready to post and updates, and shows how many are new on its shoulder. Click a
-notification to see what it's about: a video that's taking off opens on the Videos tab, highlighted, and a finished
-video is picked out on Publish. The × beside a notification deletes it, and Clear all deletes them all.
+your top videos (with their views 12 hours in) and how the latest one is doing. The bell at the top right collects
+milestones, new videos ready to post and updates, and shows how many are new on its shoulder; in a wide window they
+open beside the tab, so it stays in view. Click a notification to see what it's about: a video that's taking off
+opens on the Videos tab, highlighted, and a finished video is picked out on Publish. The × beside a notification
+deletes it, and Clear all deletes them all.
 
 <p align="center">
   <img src="docs/screenshots/app-notifications.png" width="49%" alt="The Overview tab with the notifications open">
@@ -146,9 +148,9 @@ video is picked out on Publish. The × beside a notification deletes it, and Cle
 ### Videos
 
 Every video on every platform in one table, scored against your typical video, with its views 12 hours after it went
-up, so new and old videos compare fairly. Click a header to sort, and pick a video to see how its views grew after you
-posted it. Export CSV saves every video with when it went up (date, weekday, hour and UTC time) and its views 1, 6,
-12 and 24 hours in.
+up, so new and old videos compare fairly. Click a header to sort (or Tab to the headings, pick one with the arrows
+and press Enter), and pick a video to see how its views grew after you posted it. Export CSV saves every video with
+when it went up (date, weekday, hour and UTC time) and its views 1, 6, 12 and 24 hours in.
 
 ![The Videos tab](docs/screenshots/app-videos.png)
 
