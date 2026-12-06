@@ -1,9 +1,9 @@
 // The window's link to its Python side (studio/bridge.py): a child process that answers calls and sends what to show,
-// one line of JSON each way. The newest of each event is kept (a "view"), so a component reads the view it draws.
+// one line of JSON each way. The newest of each event is kept (a "view"), which the window reads as it draws, and
+// every event draws the window again.
 
 import { existsSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
-import { useSyncExternalStore } from "react"
 import { restyle } from "./theme"
 
 export const ROOT = process.env.REELFORGE_ROOT || resolve(dirname(import.meta.dir), "..")
@@ -204,7 +204,3 @@ export class Bridge {
   }
 }
 
-/** A view the Python side sends (re-rendering the component whenever it changes). */
-export function useView<T>(bridge: Bridge, name: string): T | undefined {
-  return useSyncExternalStore(bridge.subscribe, () => bridge.view<T>(name))
-}

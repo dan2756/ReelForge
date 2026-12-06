@@ -2,7 +2,7 @@
 // window, each sent again whenever it changes.
 
 import type { Mark, Series, Slot } from "../lib/chart"
-import type { Option, TableData } from "../ui/Lists"
+import type { Option, TableData } from "../kit/lists"
 import type { Parts, Segs } from "../lib/styled"
 
 export interface PlatformInfo {
