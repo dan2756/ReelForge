@@ -178,20 +178,22 @@ function actionLabels(words: boolean): [string, string, string] {
 }
 
 /** The header's layout for a window `width` wide: the wordmark goes, then the words become signs, then the tabs come
- * closer together, then the profile's name is cut short. Narrower still, the tabs slide so the open one shows. */
+ * closer together. Narrower still, the profile's name keeps up to 12 columns and the tabs slide so the open one shows
+ * (tabWindow). */
 export function headerFit(width: number, name: string, tabsW: (gap: number) => number, right: (words: boolean) => number): HeaderFit {
   const markW = cellLen("ReelForge / ")
+  const want = Math.min(cellLen(name), 16)
   for (const [mark, words, gap] of [
     [true, true, 3],
-    [true, false, 3],
-    [false, false, 3],
+    [true, false, 2],
     [false, false, 2],
+    [false, false, 1],
+    [false, false, 0],
   ] as const) {
-    const room = width - 2 - (mark ? markW : 0) - 4 - tabsW(gap) - 3 - right(words) - 1
-    if (room >= Math.min(cellLen(name), 14) + 2) return { mark, words, gap, nameRoom: room - 2 }
+    const room = width - 2 - (mark ? markW : 0) - 5 - tabsW(gap) - 2 - right(words) - 1
+    if (room >= want) return { mark, words, gap, nameRoom: room }
   }
-  const room = width - 2 - 4 - tabsW(1) - 2 - right(false) - 1
-  return { mark: false, words: false, gap: 1, nameRoom: Math.max(4, room - 2) }
+  return { mark: false, words: false, gap: 1, nameRoom: Math.min(want, 12) }
 }
 
 function header(frame: Frame, s: DashState) {
@@ -226,10 +228,10 @@ function header(frame: Frame, s: DashState) {
     c = put(frame, c + 1, y, "▾", { fg: DASH.faint as Hex })
     if (profile.elsewhere > 0) put(frame, c + 1, y, "●", { fg: DASH.bad as Hex })
   })
-  x += pw + 3
+  x += pw + 2
   // the tabs, the open one lit; narrow, they slide so the open one shows
   const rightW = right(f.words)
-  const tabsRoom = width - x - rightW - 3
+  const tabsRoom = width - x - rightW - 2
   const widths = s.order.map((t, i) => cellLen(labels[i]!) + 2 + dot(t))
   const open = s.order.indexOf(s.tab)
   const [first, last] = tabsW(f.gap) <= tabsRoom ? [0, s.order.length - 1] : tabWindow(widths, f.gap, open, tabsRoom)
