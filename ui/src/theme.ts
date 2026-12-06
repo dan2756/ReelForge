@@ -36,7 +36,7 @@ export const EMBER: [string, string] = ["#e8213a", "#ff7a33"]
 
 export const DASH: Theme = {
   bg: "#000000",
-  surface: "#0a0a0a",
+  surface: "#080808",
   panel: "#141414",
   raised: "#1f1f1f",
   border: "#262626",

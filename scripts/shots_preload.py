@@ -99,6 +99,13 @@ def _first_run() -> None:
              "no admin rights needed"),
         Item("shortcut", "Desktop shortcut", "a ReelForge icon on your desktop", True, "ready"),
     ]
+
+    def apply(item, progress=None) -> str:  # Set up in a picture's window installs nothing: it only says it did
+        if progress:
+            progress("ready", 1, 1)
+        return f"{item.name} ready (a picture: nothing was installed)"
+
+    setup_flow.apply = apply
     sample = copy.deepcopy(S.DEFAULTS)  # a new channel's last screen, with nothing turned on here
     sample["channel"]["name"] = "Night Physics"
     sample["ai"].update(assistant=["claude"])

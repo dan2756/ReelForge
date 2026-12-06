@@ -13,10 +13,21 @@ const COLOR = 0xffffff
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 /** The panels' ground, and the raised tone of a read-out on them. */
-export const PANEL = 0x0a0a0a
+export const PANEL = 0x080808
 export const RAISED = 0x1f1f1f
 export const TRACK = 0x1f1f1f
 export const WHITE = 0xffffff
+
+/** A colour as the picture's cells show it: tui packs a pixel's colours at 32 levels a channel, so #0a0a0a is drawn
+ * #080808. Words drawn on a panel take this, so there's no faint box round them. */
+export function shown(color: string): string {
+  const c = parseInt(color.slice(1, 7), 16) || 0
+  const level = (v: number) => {
+    const l = Math.min(31, Math.floor((v * 31) / 255 + 0.5))
+    return (l << 3) | (l >> 2)
+  }
+  return "#" + ((level((c >> 16) & 255) << 16) | (level((c >> 8) & 255) << 8) | level(c & 255)).toString(16).padStart(6, "0")
+}
 
 export function mixRgb(from: number, to: number, share: number): number {
   const s = share <= 0 ? 0 : share >= 1 ? 1 : share
