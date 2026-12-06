@@ -1,5 +1,5 @@
 """What setup's screens and onboarding share with the launchers: naming the terminal's tab, the tick and cross this
-terminal can draw, and the three first-run steps. The screens themselves are the OpenTUI app's (ui/src/setup/)."""
+terminal can draw, and the three first-run steps. The screens themselves are the tui app's (ui/src/setup/)."""
 
 from __future__ import annotations
 

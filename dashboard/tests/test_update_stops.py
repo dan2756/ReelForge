@@ -59,7 +59,7 @@ class PartWayTest(unittest.TestCase):
     def test_the_version_changes_last_and_only_when_every_file_is_in(self):
         self.kit("1.0.0", self.root, **{"README.md": "old", "dashboard/service.py": "old", "requirements.txt": "a\n"})
         new = self.kit("1.1.0", self.dir / "new", **{"README.md": "new", "dashboard/service.py": "new",
-                                                    "requirements.txt": "a\nb\n", "ui/src/main.tsx": "new"})
+                                                    "requirements.txt": "a\nb\n", "ui/src/main.ts": "new"})
         with self.busy("service.py"), self.assertRaises(update.UpdateError) as stopped:
             update._copy_tree(new, self.root, lambda *a: None)
         said = str(stopped.exception)

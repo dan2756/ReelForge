@@ -1,7 +1,7 @@
 """Which files the README's screenshots were drawn from, so a release can't go out with old pictures.
 
 scripts/screenshots.py writes docs/screenshots/SOURCES.txt every time it retakes all of them: the SHA-256 of each of
-ReelForge's own files that drew them (the window's code in ui/, the OpenTUI it was drawn with, and the Python side's
+ReelForge's own files that drew them (the window's code in ui/, the tui it was drawn with, and the Python side's
 modules, logo included). scripts/package.py checks it before building a release and stops when any of those files has
 changed since. Then retake the screenshots and commit them, SOURCES.txt included.
 """

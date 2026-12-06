@@ -1,5 +1,5 @@
 """ReelForge's first run, the Python side: the tools it needs (one list, one yes), the downloads with their progress,
-a health check, onboarding, then what to do next. The screens themselves are the OpenTUI app's (ui/src/setup/); they
+a health check, onboarding, then what to do next. The screens themselves are the tui app's (ui/src/setup/); they
 run this through studio/bridge.py.
 
 setup.bat / ./setup.sh open it at the tools; `reelforge onboard` opens it at onboarding. When it closes the window

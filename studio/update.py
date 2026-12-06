@@ -739,7 +739,7 @@ def _packages(root: Path, requirements_before: str, progress: Progress) -> bool:
 
 
 def _after(root: Path, requirements_before: str, progress: Progress, log: Callable[[str], None]) -> list[str]:
-    """New Python packages if needed, the window's (Bun and OpenTUI), then agent instructions refreshed without
+    """New Python packages if needed, the window's (Bun and tui), then agent instructions refreshed without
     replacing settings or accounts from older onboarding answers. Returns what refreshing them had to say: a channel
     whose studio.toml has a mistake in it gets notes that go by its answers instead, and you're told which file."""
     py = _venv_python(root)

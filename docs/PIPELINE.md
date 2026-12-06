@@ -27,7 +27,7 @@ ReelForge folder.
 | A browser (2D videos and stats) | Edge, Chrome or Chromium (`studio/browsers.py`) | |
 | ffmpeg + ffprobe | `tools/ffmpeg` (setup downloads it: gyan.dev on Windows, Martin Riedl's builds on macOS, BtbN's on Linux), or winget, Homebrew or PATH | env `STUDIO_FFMPEG` |
 | Python 3.11+ with numpy, Pillow, Jinja2 | the kit's `.venv` (setup makes it, on macOS/Linux from `tools/python` if there was no Python 3.11.4 or newer) | |
-| Bun, for ReelForge's window (OpenTUI, `ui/`) | `tools/bun` (setup downloads it from Bun's GitHub releases), or a Bun of your own on the PATH | env `REELFORGE_BUN` |
+| Bun, for ReelForge's window (tui, `ui/`) | `tools/bun` (setup downloads it from Bun's GitHub releases), or a Bun of your own on the PATH | env `REELFORGE_BUN` |
 | Fonts | Georgia + Consolas on Windows; Georgia + JetBrains Mono on macOS; DejaVu serif + JetBrains Mono on Linux | env `STUDIO_FONTS_DIR` |
 
 `python -m studio doctor` checks all of them. A render takes about 15 minutes to an hour on a fast graphics card,

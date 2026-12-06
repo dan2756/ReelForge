@@ -1,7 +1,7 @@
 """ReelForge's window, the Python side: stats for TikTok, YouTube, Instagram and X, help posting (by hand, with
 the browser extension, or for YouTube through its API), notifications and updates.
 
-The window itself is the OpenTUI app in ui/ (ui/src/dashboard/); this is what it shows and what its buttons do. It
+The window itself is the tui app in ui/ (ui/src/dashboard/); this is what it shows and what its buttons do. It
 runs in studio/bridge.py's loop: the window calls the @rpc methods, and each update_* method sends one piece of the
 window (an event named after it) for the window to draw. Reads and updates run on worker threads and hand their
 results back to the loop, so the window never waits on a slow site.

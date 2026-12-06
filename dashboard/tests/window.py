@@ -1,5 +1,5 @@
 """A ReelForge window's Python side (dashboard/service.py) for the tests, without the window itself: its loop runs on
-the test's own thread whenever the test pumps it, and every view it sends is kept the way the OpenTUI window gets
+the test's own thread whenever the test pumps it, and every view it sends is kept the way the tui window gets
 it (as JSON). The window's own behaviour (keys, clicks, scrolling) is tested in ui/test/."""
 
 from __future__ import annotations

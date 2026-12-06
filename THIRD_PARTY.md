@@ -15,7 +15,7 @@
 | **Chromium** (macOS and Linux, only without Chrome or Edge) | [BSD and others](https://www.chromium.org/chromium-projects/) | No: Playwright downloads it into its own cache folder |
 | Python packages: numpy, Pillow, Jinja2, httpx, Playwright, certifi, truststore | Their own open-source licences (BSD, MIT-CMU, MIT, Apache 2.0, MPL 2.0) | No: installed by pip from PyPI |
 | **Bun** (runs ReelForge's window) | [MIT and others](https://bun.com/docs/project/licensing) | No: setup downloads it from Bun's GitHub releases (checksum verified) into `tools/bun` |
-| **OpenTUI** (`@opentui/core`, `@opentui/react`) and **React**, the window's packages | [MIT](https://github.com/anomalyco/opentui/blob/main/LICENSE) | No: installed by Bun from npm into `ui/node_modules`, exactly the versions in `ui/bun.lock` |
+| **tui** (`tui`, by Vercel Labs), the window's package | [Apache-2.0](https://github.com/vercel-labs/tui/blob/main/LICENSE) | No: installed by Bun from npm into `ui/node_modules`, exactly the version in `ui/bun.lock` |
 
 The videos you make are yours. Nothing is posted without your press: you post from ReelForge's Publish tab, by hand, with
 the browser extension, or for YouTube through its own API.

@@ -67,7 +67,7 @@ def main(argv: list[str] | None = None) -> int:
             job_stopped(detail(e))
             return 1
 
-    # The window is the OpenTUI app in ui/; it runs dashboard/service.py through studio/bridge.py, on the profile asked
+    # The window is the tui app in ui/; it runs dashboard/service.py through studio/bridge.py, on the profile asked
     # for (reelforge -p NAME), else the one you had open last.
     from studio import profiles, tui, ui
 

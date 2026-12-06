@@ -33,7 +33,7 @@ a dialog or leaves a text field, and **Ctrl+Q** quits. A line of chips (a chart'
 Disconnect, Mark all read) and a table's headings are one Tab stop each: **Left** and **Right** pick one, **Enter**
 presses it.
 
-The window is an [OpenTUI](https://github.com/anomalyco/opentui) app (`ui/` in the ReelForge folder), run by Bun; setup
+The window is a [tui](https://github.com/vercel-labs/tui) app (`ui/` in the ReelForge folder), run by Bun; setup
 puts Bun in `tools/bun` and the window's packages in `ui/node_modules`, and ReelForge gets them again by itself if
 they're ever missing (an update that needs new ones, say).
 
@@ -304,7 +304,7 @@ Two more files are there once you use the optional ways to post, and both are pr
 
 | | |
 |---|---|
-| `service.py`, `view.py` | what the window shows and what its buttons do; the window itself is the OpenTUI app in `ui/` (`ui/README.md`), which runs this through `studio/bridge.py` |
+| `service.py`, `view.py` | what the window shows and what its buttons do; the window itself is the tui app in `ui/` (`ui/README.md`), which runs this through `studio/bridge.py` |
 | `__main__.py`, `sync.py`, `analytics.py`, `trends.py`, … | opening it, reading stats (httpx, and Playwright with an installed browser), and the numbers behind every chart |
 | `notify.py`, `badges.py`, `besttime.py` | notifications, milestones, badges and the best time to post |
 | `posting.py`, `posting_tab.py` | the ledger of the posts ReelForge helps with, and the Publish tab's POST rows and Post… (below) |

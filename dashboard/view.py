@@ -1,4 +1,4 @@
-"""Styled text for ReelForge's window, as the Python side sends it to the OpenTUI frontend in ui/.
+"""Styled text for ReelForge's window, as the Python side sends it to the tui frontend in ui/.
 
 A Text is a run of segments, each [text, style] or [text, style, action]: style is a few words such as
 "bold #3dff9a on #1f5c45" (bold, dim, italic, underline, strike, a text colour, "on" and a background colour), and

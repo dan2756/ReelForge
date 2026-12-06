@@ -1,6 +1,6 @@
 """Setup's first minute, before ReelForge's own Python environment exists: it draws the first-run box with the
-logo, makes the environment (.venv), installs the Python packages, gets Bun and the window's packages (OpenTUI: the
-first-run screens and ReelForge's window are an OpenTUI app, ui/), then hands over to the full first-run screens
+logo, makes the environment (.venv), installs the Python packages, gets Bun and the window's packages (tui: the
+first-run screens and ReelForge's window are a tui app, ui/), then hands over to the full first-run screens
 inside the same box.
 
 setup.ps1 and setup.sh run it with the Python they found:  python -m studio.bootstrap [--yes] [--no-onboard]
@@ -318,7 +318,7 @@ class WindowSetup:
         elif line.startswith("Downloading Bun"):
             self.text = "Bun and the window's packages: " + line[0].lower() + line[1:]
         elif line.startswith("Installing the window's packages"):
-            self.text = "Bun and the window's packages: installing OpenTUI"
+            self.text = "Bun and the window's packages: installing tui"
 
     def draw(self, tick: int) -> None:
         self.ui.set(self.row, f"{SPIN[tick % 4]} {self.text}", WHITE)

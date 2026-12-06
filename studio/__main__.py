@@ -281,7 +281,7 @@ def regenerate(*, preserve_settings: bool = False, only: profiles.Profile | None
 
 
 def first_run(start: str, new: bool = False) -> int:
-    """The first-run screens (the OpenTUI app's: the tools, onboarding, then what to do next), from `start`. When
+    """The first-run screens (the tui app's: the tools, onboarding, then what to do next), from `start`. When
     their last button asks for it, ReelForge opens next, on the tab (and the profile) it picked. new: onboarding makes
     a new profile."""
     from . import tui, ui

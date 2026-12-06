@@ -43,7 +43,7 @@ jobs:
         run: python -m unittest discover tests -v
       - name: Dashboard tests
         run: python -m unittest discover -s dashboard/tests -t .
-      # The window (ui/: OpenTUI on Bun), drawn without a terminal, with its real Python side.
+      # The window (ui/: tui on Bun), drawn without a terminal, with its real Python side.
       - uses: oven-sh/setup-bun@v2
         with:
           bun-version: "1.4.3"
@@ -98,7 +98,7 @@ jobs:
           ls tools
           test -x tools/python/bin/python3
           tools/bun/bun --version
-          test -f ui/node_modules/@opentui/core/package.json
+          test -f ui/node_modules/tui/package.json
           .venv/bin/python -c "import sys; print(sys.version); assert 'ReelForge/tools/python' in sys.base_prefix, sys.base_prefix"
           export PATH="$HOME/.local/bin:$PATH"
           reelforge help | sed -n 1,3p

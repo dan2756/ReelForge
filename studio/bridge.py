@@ -1,4 +1,4 @@
-"""The Python side of ReelForge's window. The window itself is the OpenTUI app in ui/ (TypeScript, run by Bun); it
+"""The Python side of ReelForge's window. The window itself is the tui app in ui/ (TypeScript, run by Bun); it
 starts this as a child process and talks to it in lines of JSON over stdin and stdout:
 
   in    {"id": 7, "m": "set_range", "a": ["7d"]}      call a method of the service (the reply has the same id)

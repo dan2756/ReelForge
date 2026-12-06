@@ -5,7 +5,7 @@ first-run screens, every tab of the ReelForge window on its demo data, the profi
   .venv\\Scripts\\python scripts\\screenshots.py app-publish first-run      just these
 
 Nothing on this computer changes (STUDIO_DRY_SYSTEM=1), the demo data goes to a scratch database, and no window
-opens: ui/scripts/shots.tsx draws each screen with OpenTUI's test renderer and the real Python side (with the sample
+opens: ui/scripts/shots.ts draws each screen with tui's test app and the real Python side (with the sample
 data in scripts/shots_preload.py), clicks through it where a picture needs that, and saves it as an SVG of a terminal
 window, block characters (the logo's, the bell's, the charts' bars) drawn as exact rectangles and diagonals (an
 estimate's hatching) corner to corner, the way Windows Terminal draws them. Playwright's browser then turns each SVG
@@ -41,7 +41,7 @@ def draw(names: list[str], work: Path) -> list[tuple[str, Path, Path]]:
     env = dict(os.environ, STUDIO_DRY_SYSTEM="1", REELFORGE_PYTHON=sys.executable, PYTHONUTF8="1",
                REELFORGE_SHOT_MODULES=str(work / "modules.txt"))
     env.pop("NO_COLOR", None)
-    res = subprocess.run([str(ui.bun_path()), "scripts/shots.tsx", str(work), *names], cwd=ui.UI, env=env,
+    res = subprocess.run([str(ui.bun_path()), "scripts/shots.ts", str(work), *names], cwd=ui.UI, env=env,
                          capture_output=True, text=True, encoding="utf-8", errors="replace")
     if res.returncode != 0:
         raise SystemExit(f"Drawing the screens didn't work:\n{res.stdout}\n{res.stderr}")

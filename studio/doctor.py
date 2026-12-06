@@ -61,7 +61,7 @@ def run(render_test: bool = False, json_output: bool = False) -> int:
 
 
 def window_check(r: Report, fix: str) -> None:
-    """ReelForge's window: Bun runs it, and its packages (OpenTUI) are installed (studio/ui.py)."""
+    """ReelForge's window: Bun runs it, and its package (tui) is installed (studio/ui.py)."""
     from . import ui
 
     bun = ui.bun_path()
@@ -79,10 +79,10 @@ def window_check(r: Report, fix: str) -> None:
         r.add(FAIL, "Window", f"Bun {version}, but the window's packages aren't installed: {fix}")
         return
     try:
-        core = json.loads((ui.UI / "node_modules" / "@opentui" / "core" / "package.json").read_text("utf-8"))
-        r.add(OK, "Window", f"Bun {version}, OpenTUI {core['version']}")
+        core = json.loads((ui.UI / "node_modules" / "tui" / "package.json").read_text("utf-8"))
+        r.add(OK, "Window", f"Bun {version}, tui {core['version']}")
     except (OSError, ValueError, KeyError):
-        r.add(FAIL, "Window", f"Bun {version}, but OpenTUI isn't installed: {fix}")
+        r.add(FAIL, "Window", f"Bun {version}, but tui isn't installed: {fix}")
 
 
 def extension_check(r: Report) -> None:

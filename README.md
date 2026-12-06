@@ -124,8 +124,9 @@ stats were last read (in amber while a read is under way), and if a platform's l
 the window says so: click it for Accounts. It is drawn for a window of 80 columns by 24 rows and up: in a small one
 the panels stack and the tab scrolls (the mouse wheel, or Page Up and Page Down) instead of squeezing, and on
 Publish the videos go above the form.
-ReelForge's window and its first-time setup are built with [OpenTUI](https://github.com/anomalyco/opentui), and look
-sharpest in Windows Terminal.
+ReelForge's window and its first-time setup are built with [tui](https://github.com/vercel-labs/tui): black, with panels
+a step lighter, big numbers and charts drawn in pixels (two to a character cell), and they look sharpest in Windows
+Terminal.
 
 ### Overview
 
@@ -568,5 +569,5 @@ connected again afterwards.
 ## License
 
 ReelForge is free and open source under the [MIT license](LICENSE). Setup downloads the Kokoro voice (Apache 2.0)
-from the kokoro-onnx project's GitHub release, Blender and ffmpeg from their official sites, Bun from its GitHub releases (with the window's OpenTUI packages from npm) and the Mixkit sound
+from the kokoro-onnx project's GitHub release, Blender and ffmpeg from their official sites, Bun from its GitHub releases (with the window's tui package from npm) and the Mixkit sound
 effects from Mixkit; the Kenney sound effects come with it. Details are in [THIRD_PARTY.md](THIRD_PARTY.md).

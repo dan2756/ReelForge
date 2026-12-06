@@ -1,9 +1,9 @@
-"""ReelForge's window and first-run screens are an OpenTUI app (ui/, TypeScript), run by Bun. This finds Bun, keeps
+"""ReelForge's window and first-run screens are a tui app (ui/, TypeScript), run by Bun. This finds Bun, keeps
 the app's packages installed, and runs it.
 
 Setup puts Bun in tools/bun (from Bun's own releases on GitHub, checked against their published checksums) and the
 app's packages in ui/node_modules (bun install, exactly the versions in ui/bun.lock). Both are checked each time the
-window opens, so an update that changes the packages, or a ReelForge that predates the OpenTUI window, gets them
+window opens, so an update that changes the packages, or a ReelForge that predates the tui window, gets them
 then; it prints what it's doing on plain lines first.
 
   run("dashboard", {"tab": "publish"})    the ReelForge window
@@ -27,13 +27,13 @@ from pathlib import Path
 
 from .paths import MAC, ROOT, TOOLS, WINDOWS, replace
 
-BUN_VERSION = "1.4.3"   # the Bun the app is tested with (OpenTUI needs 1.3.14 or newer, 1.4 on Windows ARM)
+BUN_VERSION = "1.4.3"   # the Bun the app is tested with
 BUN_RELEASES = f"https://github.com/oven-sh/bun/releases/download/bun-v{BUN_VERSION}/"
 BUN_DIR = TOOLS / "bun"
 UI = ROOT / "ui"
 LOCK = UI / "bun.lock"
 STAMP = UI / "node_modules" / ".reelforge-installed"   # a copy of bun.lock as last installed
-ENTRY = UI / "src" / "main.tsx"
+ENTRY = UI / "src" / "main.ts"
 LOG = ROOT / "dashboard" / "data" / "window-log.txt"   # what the Python side wrote to stderr last time
 
 
@@ -107,7 +107,7 @@ def install_bun(progress=None) -> Path:
 
 
 def install_packages(bun: Path, log=None) -> None:
-    """bun install: exactly the packages ui/bun.lock lists (and only this computer's build of OpenTUI's core)."""
+    """bun install: exactly the packages ui/bun.lock lists (tui, which has no packages of its own to fetch)."""
     cmd = [str(bun), "install", "--frozen-lockfile", "--production", "--no-progress"]
     res = subprocess.run(cmd, cwd=UI, capture_output=True, text=True, encoding="utf-8", errors="replace",
                          stdin=subprocess.DEVNULL)
