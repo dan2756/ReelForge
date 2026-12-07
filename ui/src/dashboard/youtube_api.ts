@@ -131,8 +131,10 @@ export function apiDialog(frame: Frame, s: DashState, now: boolean | undefined, 
     if (st.busy) return
     st.busy = true
     redraw()
+    const asked = s.dialog
     const said = await s.bridge.ask<boolean | string>("youtube_api_connect", file, true)
     st.busy = false
+    if (s.dialog !== asked || s.closed) return // (closed meanwhile: the keyboard stays where it is now)
     st.bad = Boolean(file) && said !== true
     st.why = typeof said === "string" ? said : ""
     redraw()

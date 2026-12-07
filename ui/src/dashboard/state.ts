@@ -299,13 +299,14 @@ export class DashState {
       | "move_folder",
     call: Promise<any>,
   ) {
+    const was = this.dialog // (a menu's row opens the next dialog from inside it)
     let data
     try {
       data = await call
     } catch (e) {
       return this.bridge.failed(e)
     }
-    if (data) this.set({ dialog: { kind, data } as Dialog })
+    if (data && !this.closed && this.dialog === was) this.set({ dialog: { kind, data } as Dialog }) // (not over one opened or closed meanwhile)
   }
 
   /** Post…: the question before a post, with each platform's exact text as the form has it now. only: Post again on a

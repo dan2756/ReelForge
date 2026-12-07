@@ -13,7 +13,7 @@ import { modal, modalRoom, panel, scroller, scrollTo } from "../kit/panel.ts"
 import { cellLen, type Segs } from "../lib/styled.ts"
 import { DASH, mix } from "../theme.ts"
 import type { SetupContext } from "./app.ts"
-import { buttonRow, dialogFoot, drawLines, frameLayout, plain, RED, setupFrame, SURFACE, wrapSegs } from "./frame.ts"
+import { buttonPlaces, buttonRow, dialogFoot, drawLines, frameLayout, plain, RED, setupFrame, SURFACE, widthOf, wrapSegs } from "./frame.ts"
 
 type Hex = `#${string}`
 
@@ -166,7 +166,10 @@ export class Onboard {
       this.status = "Writing your studio…"
       this.s.redraw()
       const res = await bridge.ask<{ ok: boolean; status?: string; review?: string; detail?: string }>("onboard_create")
-      if (!res) return void (this.status = "")
+      if (!res) {
+        this.status = "" // (the pop-up has said why)
+        return this.s.redraw()
+      }
       if (res.ok) return this.s.go("done")
       this.status = res.status ?? ""
       if (res.review) this.step = { ...step, review: res.review }
@@ -196,8 +199,9 @@ export class Onboard {
 
   /** A platform's sign-up guide (or the Gmail one, "gmail"); the handle you type there goes into its box here. */
   private async signUp(key: string) {
+    const from = this.step?.key
     const g = await this.s.bridge.ask<Guide>("signup_guide", key)
-    if (!g) return
+    if (!g || this.leaving || this.guide || this.step?.key !== from) return // (moved on meanwhile: Leave, Back, another guide)
     this.guide = new SignupGuide(this.s, g, String(this.raws[`handle_${g.key}`] ?? ""), (handle) => this.signedUp(g.key, handle))
     this.s.redraw()
   }
@@ -243,11 +247,14 @@ export class Onboard {
     // Back, Next (or Create), and what Next said
     const w = roomy ? 22 : 12
     const isReview = this.step?.key === "review"
-    buttonRow(frame, right.x, bottom - 2, right.columns, [
+    const buttons = [
       { id: "back", label: "Back", min: w, disabled: i === 0, onPress: () => void this.back() },
-      { id: "next", label: isReview ? this.labels.create : "Next", variant: "primary", min: w, onPress: () => void this.next() },
-    ])
-    const statusX = right.x + 2 * w + 6
+      { id: "next", label: isReview ? this.labels.create : "Next", variant: "primary" as const, min: w, onPress: () => void this.next() },
+    ]
+    buttonRow(frame, right.x, bottom - 2, right.columns, buttons)
+    // (after the buttons as they're drawn: "Create my studio" is wider than a narrow window's 12)
+    const { at } = buttonPlaces(buttons, right.columns)
+    const statusX = right.x + Math.max(...buttons.map((b, n) => (at[n]![1] === 0 ? at[n]![0] + Math.min(widthOf(b), right.columns) : 0))) + 4
     if (this.status) put(frame, statusX, bottom - 2, this.status, { fg: DASH.muted as Hex }, { x: statusX, y: bottom - 2, columns: right.x + right.columns - statusX, rows: 1 })
     if (this.guide) this.guide.view(frame)
     else if (this.leaving) this.leaveDialog(frame)

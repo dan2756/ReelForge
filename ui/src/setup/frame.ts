@@ -260,7 +260,7 @@ export interface Btn {
   min?: number
 }
 
-const widthOf = (b: Btn) => Math.max(buttonWidth(b.label), b.min ?? 0)
+export const widthOf = (b: Btn) => Math.max(buttonWidth(b.label), b.min ?? 0)
 
 /** Where each button goes in a row `width` wide, two columns apart, onto another row when the next doesn't fit: their
  * places from the row's top left, and the rows they take. */

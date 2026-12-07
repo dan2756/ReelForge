@@ -156,7 +156,8 @@ export function logDialog(frame: Frame, s: DashState, data: LogData, close: () =
     try {
       error = await s.bridge.call<string | null>("save_logged_stats", v.platform, v.followers, v.views)
     } catch (e) {
-      return s.bridge.failed(e) // nothing was saved: the dialog stays, with what was typed
+      if (s.dialog === asked && !s.closed) s.bridge.failed(e) // nothing was saved: the dialog stays, with what was typed
+      return
     }
     if (s.dialog !== asked || s.closed) return // (closed meanwhile: the answer is about a dialog that's gone)
     if (error) change({ problem: error })
@@ -292,7 +293,8 @@ export function signupDialog(frame: Frame, s: DashState, data: SignupData, close
     try {
       said = await s.bridge.call<string | null>("open_signup", data.key)
     } catch (e) {
-      return s.bridge.failed(e) // nothing opened, so nothing here says it did
+      if (s.dialog === asked && !s.closed) s.bridge.failed(e) // nothing opened, so nothing here says it did
+      return
     }
     if (s.dialog !== asked || s.closed) return // (closed meanwhile: the keyboard stays where it is now)
     change({ opened: said || "Opened in your browser. Come back here when you're done." })
