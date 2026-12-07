@@ -2,9 +2,11 @@
 // sorted, the platform scoreboard, a chart for each platform with headings that fit, an episode picked, and the
 // keyboard in a window too short for all of it.
 
-import { describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, test } from "bun:test"
 import { placed } from "../src/kit/control"
-import { until, window, type Headless } from "./helpers"
+import { until, window, type Headless, closeAll } from "./helpers"
+
+afterEach(closeAll)
 
 /** The screen's rows with its pixels (the half and eighth blocks panels and charts are drawn in) as spaces. */
 const words = (h: Headless) => h.screen().map((r) => r.replace(/[▀▁▂▃▄▅▆▇█]/g, " "))
@@ -23,8 +25,9 @@ describe("the Compare tab", () => {
   test("the episodes beside the platform scoreboard, its bars, a chart for each platform, and the table", async () => {
     const h = await window("compare")
     const text = h.text()
-    for (const word of ["EPISODES", "◆ Platform scoreboard", "PLATFORM SCOREBOARD", "MEDIAN VIEWS PER VIDEO", "LIKE RATE", "FOLLOWERS GAINED", "95.7K", "typical video, first"])
+    for (const word of ["EPISODES", "◆ Platform scoreboard", "PLATFORM SCOREBOARD", "MEDIAN VIEWS PER VIDEO", "LIKE RATE", "FOLLOWERS GAINED", "typical video, first"])
       expect(text).toContain(word)
+    expect(text).toMatch(/\d[\d.]*K/) // the scoreboard's numbers (the demo's move with the clock)
     expect(at(h, "EPISODES")).toBe(at(h, "PLATFORM SCOREBOARD")) // side by side
     expect(words(h)[at(h, "MEDIAN VIEWS") + 1]).toMatch(/TikTok\s+.*\d/)
   })

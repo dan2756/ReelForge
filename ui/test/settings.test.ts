@@ -17,7 +17,9 @@ import { TAB_NAMES } from "../src/dashboard/state"
 import { placed } from "../src/kit/control"
 import { scrollTo, toasts } from "../src/kit/panel"
 import { DASH } from "../src/theme"
-import { activeTab, focused, until, window, type Headless } from "./helpers"
+import { activeTab, focused, until, window, type Headless, closeAll } from "./helpers"
+
+afterEach(closeAll)
 
 const BIN = process.platform === "win32" ? "Recycle Bin" : "Trash" // what dashboard/desktop.py calls it here
 const FILES = process.platform === "win32" ? "Explorer" : process.platform === "darwin" ? "Finder" : "the file manager" // and this

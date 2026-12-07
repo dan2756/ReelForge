@@ -2,10 +2,12 @@
 // and their keys, the Overview's tiles and charts, and what fits at small sizes. (What the Python side does when
 // they're pressed is tested in dashboard/tests/.) Each tab's own tests are in its own file.
 
-import { describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, test } from "bun:test"
 import { TILE_ROWS } from "../src/dashboard/overview"
 import { TAB_NAMES } from "../src/dashboard/state"
-import { activeTab, focused, until, window } from "./helpers"
+import { activeTab, focused, until, window, closeAll } from "./helpers"
+
+afterEach(closeAll)
 
 describe("the header", () => {
   test("ReelForge, the profile, every tab, Publish, Refresh, Help, Quit and the inbox, in one row", async () => {

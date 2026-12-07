@@ -15,8 +15,10 @@ import type { AccountsView } from "../src/dashboard/types"
 import { placed } from "../src/kit/control"
 import { toasts } from "../src/kit/panel"
 import { DASH, mix } from "../src/theme"
-import { activeTab, focused, until, window, type Headless } from "./helpers"
+import { activeTab, focused, until, window, type Headless, closeAll } from "./helpers"
 import { ownData } from "./scratch"
+
+afterEach(closeAll)
 
 let open: Headless[] = []
 let tmp = ""

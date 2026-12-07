@@ -10,7 +10,9 @@ import { ANIMATIONS, MASCOT, MASCOT_BODY, mascot, mascotAt, POSE, type MascotOpt
 import { picture } from "../src/kit/pixels"
 import type { SetupInit } from "../src/setup/app"
 import { frameLayout } from "../src/setup/frame"
-import { setup, until, type Headless } from "./helpers"
+import { setup, until, type Headless, closeAll } from "./helpers"
+
+afterEach(closeAll)
 
 /** A test app that draws only him, at the top left. */
 function draw(o: MascotOptions) {

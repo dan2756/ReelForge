@@ -4,8 +4,10 @@
 // is in posting.test.ts, and through YouTube's API in youtube_api.test.ts.
 
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test"
-import { focused } from "./helpers"
+import { focused, closeAll } from "./helpers"
 import { channel, cleanup, clickText, demo, findText, frame, lines, listed, until, type Headless } from "./posting_helpers"
+
+afterEach(closeAll)
 
 afterEach(cleanup)
 setDefaultTimeout(60_000)

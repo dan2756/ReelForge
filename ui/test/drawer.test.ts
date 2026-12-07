@@ -3,11 +3,13 @@
 // goes to what it's about, the keyboard goes into it as it opens (and comes back as it closes), and its words fit. The
 // same four notifications at any hour (notes_preload.py): the demo's own depend on the clock. Then the pop-ups.
 
-import { describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, test } from "bun:test"
 import { DRAWER_WIDTH } from "../src/dashboard/drawer"
 import type { TableView } from "../src/dashboard/types"
-import { activeTab, focused, window, type Headless } from "./helpers"
+import { activeTab, focused, window, type Headless, closeAll } from "./helpers"
 import { ownData } from "./scratch"
+
+afterEach(closeAll)
 
 // newest first: a finished video, a video past 100K views (on TikTok, so a click shows it on the Videos tab), the
 // update, and a followers milestone that's been read

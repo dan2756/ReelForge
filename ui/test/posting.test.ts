@@ -13,7 +13,7 @@ import { DashboardWindow, beginFrame } from "../src/dashboard/app"
 import { pressClock } from "../src/dashboard/posting"
 import type { ExtensionView, Init } from "../src/dashboard/types"
 import { createTestApp } from "tui"
-import { activeTab, focused } from "./helpers"
+import { activeTab, focused, closeAll } from "./helpers"
 import {
   channel,
   cleanup,
@@ -40,6 +40,8 @@ import {
   until,
   type Headless,
 } from "./posting_helpers"
+
+afterEach(closeAll)
 
 setDefaultTimeout(60_000)
 const SERVER = { REELFORGE_EXTENSION_PORT: "0" } // this window listens for the extension, on any free port

@@ -4,12 +4,14 @@
 // side's steps are tested in tests/test_setup_service.py.) Every window is a preview: nothing is installed, downloaded
 // or written (STUDIO_DRY_SYSTEM, which test/helpers.ts's windows have, and preview).
 
-import { describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, test } from "bun:test"
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { ROOT } from "../src/bridge"
-import { focused, setup, until, type Headless } from "./helpers"
+import { focused, setup, until, type Headless, closeAll } from "./helpers"
+
+afterEach(closeAll)
 
 const PREVIEW = { preview: true }
 /** The screen's words in order as one line, without the pictures (the panels, the mascot) and the buttons' ends. */

@@ -11,8 +11,10 @@ import { join } from "node:path"
 import { headless, type Headless } from "../scripts/headless"
 import { ROOT } from "../src/bridge"
 import { toasts } from "../src/kit/panel"
-import { setup, until, window } from "./helpers"
+import { setup, until, window, closeAll } from "./helpers"
 import { ownData } from "./scratch"
+
+afterEach(closeAll)
 
 let open: Headless | null = null
 let tmp = ""

@@ -1,7 +1,9 @@
 // First-time setup's "Which AI will make your videos?": tick Claude Code, Codex or both, like the platforms.
 
-import { expect, test } from "bun:test"
-import { setup, until } from "./helpers"
+import { afterEach, expect, test } from "bun:test"
+import { setup, until, closeAll } from "./helpers"
+
+afterEach(closeAll)
 
 // ■ ticked, □ not (kit/fields.ts checkList).
 const ticked = (label: string) => `■ ${label}`

@@ -2,12 +2,14 @@
 // in or out of the totals, the ranges, the hover read-out, the breakdowns, and how it fits windows big and small.
 // (What the Python side adds up is tested in dashboard/tests/test_totals.py.)
 
-import { describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, test } from "bun:test"
 import { columns, exact, hoverTitle, shareHeight, signed, timeLabels, trimmed } from "../src/dashboard/stats"
 import type { TotalsMetric, TotalsRow, TotalsView } from "../src/dashboard/types"
 import type { Slot } from "../src/lib/chart"
 import { cellLen, type Parts } from "../src/lib/styled"
-import { activeTab, until, window, type Headless } from "./helpers"
+import { activeTab, until, window, type Headless, closeAll } from "./helpers"
+
+afterEach(closeAll)
 
 const view = (h: Headless) => h.bridge.view<TotalsView>("totals")!
 const count = (h: Headless, text: string) => h.text().split(text).length - 1

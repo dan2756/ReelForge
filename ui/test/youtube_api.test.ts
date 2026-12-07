@@ -10,8 +10,10 @@ import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
 import type { PostingView, YouTubeApiView } from "../src/dashboard/types"
 import { toasts } from "../src/kit/panel"
-import { focused } from "./helpers"
+import { focused, closeAll } from "./helpers"
 import { channel, cleanup, clearPopups, clickAt, clickText, demo, dialog, dialogLines, findText, flat, formRows, frame, hideElsewhere, jobsMade, listed, popups, posting, row as rowOf, shut, tmp, until, type Headless } from "./posting_helpers"
+
+afterEach(closeAll)
 
 afterEach(cleanup)
 setDefaultTimeout(90_000)

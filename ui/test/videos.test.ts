@@ -2,12 +2,14 @@
 // they go in a narrow window, sorting, the highlighted video and its views-since-posting chart, its badges, the keys in
 // the table, and Fix episode's dialog.
 
-import { describe, expect, test } from "bun:test"
+import { afterEach, describe, expect, test } from "bun:test"
 import { fit, fitRows } from "../src/lib/fit"
 import { plain, type Parts } from "../src/lib/styled"
 import { clipped } from "../src/dashboard/videos"
 import { toasts } from "../src/kit/panel"
-import { activeTab, focused, until, window, type Headless } from "./helpers"
+import { activeTab, focused, until, window, type Headless, closeAll } from "./helpers"
+
+afterEach(closeAll)
 
 /** How far down the table the highlighted row is: the one with the lit edge (-1: none). */
 function highlighted(h: Headless): number {

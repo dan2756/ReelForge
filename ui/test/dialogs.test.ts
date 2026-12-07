@@ -3,9 +3,11 @@
 // closes, Remove on the Publish tab, and Fix episode on the Videos tab (its list has the keyboard, and in a window 24
 // rows tall the list gives way, not the words above it). The Accounts tab's dialogs are in accounts.test.ts.
 
-import { describe, expect, test } from "bun:test"
-import { focused, until, window, type Headless } from "./helpers"
+import { afterEach, describe, expect, test } from "bun:test"
+import { focused, until, window, type Headless, closeAll } from "./helpers"
 import { ownData } from "./scratch"
+
+afterEach(closeAll)
 
 const rows = (h: Headless) => h.screen().map((r) => r.replace(/▀/g, " "))
 const frame = (h: Headless) => rows(h).join("\n")

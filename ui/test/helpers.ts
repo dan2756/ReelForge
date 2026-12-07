@@ -1,7 +1,7 @@
 // What the window's tests share: a real window on demo data (its real Python side, the sample data the screenshots
 // use), closed after each test, and ways to read what it shows.
 
-import { afterEach, setDefaultTimeout } from "bun:test"
+import { setDefaultTimeout } from "bun:test"
 import { join } from "node:path"
 import { headless, type Headless } from "../scripts/headless"
 import { ROOT } from "../src/bridge"
@@ -29,11 +29,14 @@ export async function setup(start = "tools", size: [number, number] = [120, 34],
   return h
 }
 
-afterEach(async () => {
-  for (const h of open) await h.close()
+/** Close every window a test opened. Each test file registers it (afterEach(closeAll)): a hook registered here
+ * would only be the first file's when bun runs several files in one process. */
+export async function closeAll() {
+  const these = open
   open = []
+  for (const h of these) await h.close()
   toasts.clear() // the pop-ups live in the module, so the next window would start with this one's
-})
+}
 
 /** Wait (up to 5 s) for some text: what a click asked the Python side for takes longer on a slow computer. */
 export async function until(h: Headless, text: string | RegExp, tries = 25): Promise<boolean> {

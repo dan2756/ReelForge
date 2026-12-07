@@ -11,7 +11,9 @@ import { join } from "node:path"
 import { headless } from "../scripts/headless"
 import { ROOT } from "../src/bridge"
 import { scrollTo, toasts } from "../src/kit/panel"
-import { activeTab, focused, until, window, type Headless } from "./helpers"
+import { activeTab, focused, until, window, type Headless, closeAll } from "./helpers"
+
+afterEach(closeAll)
 
 let open: Headless[] = []
 let tmp = ""
