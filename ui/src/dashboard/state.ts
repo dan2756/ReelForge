@@ -179,6 +179,17 @@ export class DashState {
    * plainly once it has waited a while). Kept by the window: another profile's window starts its own clock. */
   private waits = new Map<string, number>()
 
+  /** What a part of the window keeps for as long as this window lasts, made the first time it's asked for: another
+   * profile's window starts afresh (the drawer's clock, a double click's first press). */
+  private kept = new Map<string, unknown>()
+  keep<T>(name: string, make: () => T): T {
+    if (!this.kept.has(name)) this.kept.set(name, make())
+    return this.kept.get(name) as T
+  }
+
+  /** The window has gone (another profile's took its place): what it had started does nothing more. */
+  closed = false
+
   /** When this window began waiting for `view`: the first frame that asked. */
   waiting(view: string, frame: Frame): number {
     let at = this.waits.get(view)
@@ -247,6 +258,7 @@ export class DashState {
 
   /** The window is going (another profile's takes its place): nothing of its own is left to fire. */
   close() {
+    this.closed = true
     if (this.pickTimer) clearTimeout(this.pickTimer)
     this.pickTimer = null
   }

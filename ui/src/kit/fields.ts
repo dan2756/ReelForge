@@ -65,7 +65,8 @@ export function textField(frame: Frame, id: string, rect: Rect, value: string, o
       }
       if (focused) hadKeyboard.add(focusedId)
       else hadKeyboard.delete(focusedId)
-      Input.Field(root, shown ? { x: r.x + 1, y: r.y, columns: Math.max(1, r.columns - 2), rows: 1 } : { x: 0, y: 0, columns: 0, rows: 0 })
+      // (only the part inside the clip: tui's field writes every cell it's given, and takes clicks there)
+      Input.Field(root, (shown && clip.cut({ x: r.x + 1, y: r.y, columns: Math.max(1, r.columns - 2), rows: 1 })) || { x: 0, y: 0, columns: 0, rows: 0 })
     },
   )
   placed.set(focusedId, r)
@@ -87,7 +88,9 @@ export function textBox(frame: Frame, id: string, rect: Rect, value: string, onC
   Textarea.Root(
     frame,
     { id, label: o.label, value, placeholder: o.placeholder, onValueChange: (v) => onChange(v), onSubmit: o.onSubmit ? (v) => o.onSubmit!(v) : undefined },
-    (root) => Textarea.Field(root, shown ? inner : { x: 0, y: 0, columns: 0, rows: 0 }),
+    // (only the rows inside the clip: half scrolled away, it's a shorter box that keeps its cursor in view, never
+    // words written over the buttons beside it)
+    (root) => Textarea.Field(root, (shown && clip.cut(inner)) || { x: 0, y: 0, columns: 0, rows: 0 }),
   )
   placed.set(focusedId, rect)
   restyle(frame, inner, frame.styles.style({ fg: (value ? DASH.text : DASH.faint) as Hex, bg }))
@@ -211,4 +214,5 @@ export function toggle(frame: Frame, id: string, x: number, y: number, value: bo
 /** A new window starts with nothing remembered here. */
 export function resetFields() {
   cursorAt.clear()
+  hadKeyboard.clear()
 }

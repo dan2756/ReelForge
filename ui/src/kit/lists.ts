@@ -123,7 +123,13 @@ export function table(frame: Frame, id: string, rect: Rect, data: TableData | un
   const keys = rows.map((r) => r.key)
   const index = o.selected ? keys.indexOf(o.selected) : -1
   const shown = Math.max(0, rect.rows - 1)
-  const offset = follow(offsets.get(id) ?? 0, index, shown, rows.length)
+  // the highlighted row is kept in view when it moves (or the table's height changes); otherwise the wheel's scroll
+  // stays where the wheel put it
+  const seen = `${o.selected ?? ""}|${shown}`
+  const moved = following.get(id) !== seen
+  following.set(id, seen)
+  const start = offsets.get(id) ?? 0
+  const offset = moved ? follow(start, index, shown, rows.length) : Math.max(0, Math.min(start, Math.max(0, rows.length - shown)))
   offsets.set(id, offset)
   const over = rows.length > shown
   const width = rect.columns - (over ? 1 : 0)

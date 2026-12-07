@@ -8,7 +8,7 @@ import type { Bridge } from "../bridge.ts"
 import { put } from "../kit/clip.ts"
 import { control, focus, focusId, isPress } from "../kit/control.ts"
 import type { MascotOptions } from "../kit/mascot.ts"
-import { redrawIn } from "../kit/motion.ts"
+import { cancelRedraw, redrawIn } from "../kit/motion.ts"
 import { drawToasts, modal, modalRoom, pages, panel, resetScrolls, scroller, setQuitKey, toasts, wrapText } from "../kit/panel.ts"
 import { picture } from "../kit/pixels.ts"
 import { cellLen, type Segs } from "../lib/styled.ts"
@@ -129,6 +129,7 @@ export class SetupApp implements Screen {
     this.parts[this.step].leave?.()
     for (const off of this.offs) off()
     this.offs = []
+    if (this.frame) cancelRedraw(this.frame) // (the downloads' and the mascot's next frame are this screen's)
   }
 }
 

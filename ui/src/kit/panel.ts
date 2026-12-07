@@ -6,11 +6,11 @@ import { definePrimitive, matchesShortcut, type Frame, type PrimitiveContext, ty
 import { cellLen, wrappedRows, type Segs } from "../lib/styled.ts"
 import { DASH, PICKED, hex, mix, rgbOf } from "../theme.ts"
 import { clip, fillRect, put } from "./clip.ts"
-import { button, control, isPress, placed, resetControls, segs } from "./control.ts"
+import { button, control, isPress, placed, resetControls, segs, withWheel } from "./control.ts"
 import { resetFields } from "./fields.ts"
 import { resetLists } from "./lists.ts"
 import { picture, shown } from "./pixels.ts"
-import { redrawIn, tween } from "./motion.ts"
+import { redrawIn, resetMotion, tween } from "./motion.ts"
 
 type Hex = `#${string}`
 
@@ -112,6 +112,10 @@ export { wrappedRows }
 
 // ---------------------------------------------------------------- dialogs
 
+/** The views that scroll inside each dialog (the last time it was drawn), and those of the dialog being drawn now. */
+const within = new Map<string, Set<string>>()
+let drawingIn: Set<string> | null = null
+
 /** What Ctrl+Q does inside a dialog (the window's own keys don't reach in there): the window says. */
 let quitKey: () => void = () => {}
 export function setQuitKey(quit: () => void) {
@@ -143,8 +147,10 @@ const Modal = definePrimitive({
         }
         // (nothing behind a dialog takes keys, the window's own included: Page Up and Page Down scroll what scrolls in
         // it from here, the views named after it, never the tab behind it)
-        if (key.name === "pageup" || key.name === "pagedown")
-          for (const [id, page] of [...pages].reverse()) if (id.startsWith(`${part.props.id}:`) && page(key)) return true
+        if (key.name === "pageup" || key.name === "pagedown") {
+          const inside = within.get(part.props.id ?? "") ?? new Set<string>()
+          for (const [id, page] of [...pages].reverse()) if (inside.has(id) && page(key)) return true
+        }
         return false
       },
     }),
@@ -192,7 +198,15 @@ export function modal(frame: Frame, id: string, o: ModalOptions, body: (inner: R
           top += 2
         }
         const inner = { x: box.x + 3, y: top, columns: box.columns - 6, rows: box.y + box.rows - 1 - top }
-        scroller(frame, `${id}:body`, inner, o.rows, body)
+        // the views that scroll inside it, whatever their names: Page Up and Page Down go to them
+        const outer = drawingIn
+        drawingIn = new Set()
+        within.set(id, drawingIn)
+        try {
+          scroller(frame, `${id}:body`, inner, o.rows, body)
+        } finally {
+          drawingIn = outer
+        }
       } finally {
         clip.pop()
       }
@@ -274,22 +288,19 @@ export function scroller(frame: Frame, id: string, rect: Rect, total: number, bo
     if (next !== offset) offsets.set(id, next)
     return true
   }
-  if (over) {
-    // the wheel anywhere over the view (the controls in it take it first only if they scroll themselves)
-    control(frame, `${id}:wheel`, rect, {
-      focusable: false,
-      mouse: (key) => {
-        const a = key.mouse?.action
-        if (a === "scroll-up" || a === "scroll-down") return scroll(offset + (a === "scroll-up" ? -3 : 3))
-        return false
-      },
-    }, () => {})
+  // the wheel anywhere over the view, and over the controls in it that don't scroll themselves (with nothing to
+  // scroll, it does nothing: never an arrow key for what's under it)
+  const wheel = (key: Key) => {
+    const a = key.mouse?.action
+    if (a !== "scroll-up" && a !== "scroll-down") return false
+    return over ? scroll(offset + (a === "scroll-up" ? -3 : 3)) : true
   }
+  if (over) control(frame, `${id}:wheel`, rect, { focusable: false, mouse: wheel }, () => {})
   const content = { x: rect.x, y: rect.y - offset, columns: room, rows: Math.max(total, rect.rows) }
   clip.push(rect)
   const before = new Set(placed.keys())
   try {
-    body(content)
+    withWheel(wheel, () => body(content))
   } finally {
     clip.pop()
   }
@@ -308,6 +319,7 @@ export function scroller(frame: Frame, id: string, rect: Rect, total: number, bo
     // the newest drawn last, and only while it's drawn: a dialog that closed or a tab left behind keeps none
     const drawn = frame.generation
     pages.delete(id)
+    drawingIn?.add(id)
     pages.set(id, (key) =>
       frame.generation !== drawn ? false : key.name === "pageup" ? scroll(offset - (rect.rows - 1)) : key.name === "pagedown" ? scroll(offset + (rect.rows - 1)) : false,
     )
@@ -331,6 +343,7 @@ export function resetScrolls() {
   resetLists()
   resetFields()
   resetControls()
+  resetMotion()
 }
 
 /** Scroll a view to `offset`. given: the control that's about to have the keyboard there, which shouldn't scroll the

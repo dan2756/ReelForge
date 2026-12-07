@@ -621,7 +621,10 @@ def _copy_tree(src: Path, root: Path, progress: Progress) -> list[str]:
             "Close other ReelForge windows, then update again to finish." + "".join(f" {n}" for n in notes),
             partial=partial)
     _drop(part_way)
-    _drop_old_code(src, root)
+    left = _drop_old_code(src, root)
+    if left:
+        notes.append(f"{len(left)} of the old window's files couldn't be removed ({', '.join(left[:3])}"
+                      f"{'…' if len(left) > 3 else ''}): they're never used, and you can delete them.")
     return notes
 
 
@@ -630,9 +633,11 @@ def _copy_tree(src: Path, root: Path, progress: Progress) -> list[str]:
 CODE = ("ui/src/", "ui/scripts/", "ui/test/")
 
 
-def _drop_old_code(src: Path, root: Path) -> None:
+def _drop_old_code(src: Path, root: Path) -> list[str]:
     """Remove the files (and then the empty folders) in the window's code folders that the new version doesn't
-    have. One that can't be removed stays: the window names its files exactly, so it is never loaded."""
+    have. One that can't be removed stays (the window names its files exactly, so it is never loaded), and is named
+    in what this returns."""
+    left = []
     for folder in CODE:
         here = root / folder
         if not here.is_dir():
@@ -644,7 +649,9 @@ def _drop_old_code(src: Path, root: Path) -> None:
             try:
                 path.unlink() if path.is_file() else path.rmdir()
             except OSError:
-                pass
+                if path.is_file():
+                    left.append(rel)
+    return left
 
 
 def _keep_notes(root: Path, notes: list[str]) -> None:

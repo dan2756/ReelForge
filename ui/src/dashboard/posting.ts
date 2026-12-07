@@ -165,9 +165,10 @@ export const pressClock = { now: () => performance.now() }
 type Cell = { x: number; y: number } | undefined
 const cellOf = (key: Key): Cell => (key.name === "mouse" && key.mouse ? { x: key.mouse.x, y: key.mouse.y } : undefined)
 
-let asking = false // the question is being put together (a new video is read once first)
-// the rows at the last press on one, when that was, and the cell the pointer pressed at
-let last: { shown: string; at: number; cell?: Cell } = { shown: "", at: -DOUBLE_CLICK }
+/** What the POST block keeps, for as long as its window lasts. asking: the question is being put together (a new
+ * video is read once first). last: the rows at the last press on one, when that was, and the cell the pointer pressed
+ * at. */
+const own = (s: DashState) => s.keep("post-block", () => ({ asking: false, last: { shown: "", at: -DOUBLE_CLICK } as { shown: string; at: number; cell?: Cell } }))
 
 // ---------------------------------------------------------------- POST, on the Publish tab
 
@@ -175,6 +176,7 @@ let last: { shown: string; at: number; cell?: Cell } = { shown: "", at: -DOUBLE_
  * API (youtube_api.ts: one quiet button until it is set up), then Post… with the extension's state beside it, and
  * while the extension isn't set up one line that says it exists. */
 export function postBlock(frame: Frame, s: DashState, width: number): Block {
+  const kept = own(s)
   const v = s.bridge.view<PostingView>("posting")
   const ext = s.bridge.view<ExtensionView>("extension")
   const files = s.bridge.view<FilesView>("files")
@@ -186,13 +188,13 @@ export function postBlock(frame: Frame, s: DashState, width: number): Block {
   // Post explains the set-up, in place of the question, while only the extension is in the way: none connected, one
   // that needs an update, or a window that isn't listening for it.
   const setup = Boolean(v && picked && !demo && (v.setup || (v.can_post && problem)))
-  const enabled = Boolean(v && picked && !asking && (v.can_post || setup || demo))
+  const enabled = Boolean(v && picked && !kept.asking && (v.can_post || setup || demo))
   const press = () => {
     if (setup) return s.set({ dialog: { kind: "extension", from: "post" } })
-    asking = true
+    kept.asking = true
     s.frame?.redraw()
     void s.openPost().finally(() => {
-      asking = false
+      kept.asking = false
       s.frame?.redraw()
     })
   }
@@ -213,7 +215,7 @@ export function postBlock(frame: Frame, s: DashState, width: number): Block {
   const shown = JSON.stringify([head, rows.map((r) => [r.key, r.line, r.actions, Boolean(r.api?.force)])])
   const pressRow = (row: PostingRow, action: string, cell: Cell) => {
     const now = pressClock.now()
-    const was = last
+    const was = kept.last
     const since = now - was.at
     // (A cell to either side is still the same spot: the hand moves a little between the two clicks. So is the row
     // above or below, with the pointer at a row's edge, for as long as no one takes to move on to the next row.)
@@ -221,7 +223,7 @@ export function postBlock(frame: Frame, s: DashState, width: number): Block {
     const dy = cell && was.cell ? Math.abs(cell.y - was.cell.y) : 0
     const sameSpot = cell && was.cell ? dx <= 1 && (dy === 0 || (dy === 1 && since < NEXT_ROW)) : !cell && !was.cell
     if (since >= 0 && since < DOUBLE_CLICK && was.shown !== shown && sameSpot) return
-    last = { shown, at: now, cell }
+    kept.last = { shown, at: now, cell }
     s.postAction(row, action)
   }
   const parts: Block[] = []
@@ -379,7 +381,7 @@ export function postDialog(frame: Frame, s: DashState, data: PostData, close: ()
     // on the same spot. The question stays up for it, as YouTube's API question does: closed straight away, that
     // click went to whatever is under Start on the Publish tab (a row's Cancel, or Open all 4 →).
     await new Promise((resolve) => setTimeout(resolve, STAYS_UP))
-    if (s.dialog !== asked) return // (Esc closed it meanwhile)
+    if (s.dialog !== asked || s.closed) return // (Esc closed it meanwhile, or the window went)
     close()
     focusRow(s, chosen.map((p) => p.key))
   }

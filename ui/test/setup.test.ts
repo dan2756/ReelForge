@@ -98,6 +98,17 @@ describe("onboarding", () => {
     expect(await until(h, "2/8  Your channel")).toBe(true)
   })
 
+  test("a double click on Next moves on one step, never two", async () => {
+    const h = await setup("onboard", [140, 46], PREVIEW)
+    expect(await until(h, "1/8  You")).toBe(true)
+    const at = h.find("Next")!
+    h.app.click(at.x + 1, at.y)
+    h.app.click(at.x + 1, at.y) // the second, before the first one's answer is back
+    expect(await until(h, "2/8  Your channel")).toBe(true)
+    await h.settle(600)
+    expect(h.text()).toContain("2/8  Your channel") // and not past it
+  })
+
   test("a different format brings its own suggestions", async () => {
     const h = await setup("onboard", [140, 46], PREVIEW)
     expect(await until(h, "1/8  You")).toBe(true)

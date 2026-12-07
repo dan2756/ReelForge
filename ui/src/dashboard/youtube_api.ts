@@ -62,7 +62,7 @@ export function apiLine(frame: Frame, s: DashState, rows: PostingRow[], width: n
 export function focusRow(s: DashState, keys: string[]) {
   setTimeout(() => {
     const f = s.frame
-    if (!f || s.dialog) return
+    if (!f || s.dialog || s.closed) return // (another profile's window has taken this one's place meanwhile)
     const rows = s.bridge.view<PostingView>("posting")?.rows ?? []
     const ids = keys.flatMap((key) => rows.filter((r) => r.key === key).flatMap((r) => r.actions.map((a) => `post-${key}-${a}`)))
     const first = ids.find((id) => placed.has(focusId(id))) ?? (placed.has(focusId("post-go")) ? "post-go" : null)
@@ -319,7 +319,7 @@ export function apiPostDialog(frame: Frame, s: DashState, data: ApiPostData, clo
     // stays up for it: closed straight away, that click went to whatever is under the button on the Publish tab (Open
     // all 4 →, in a window 120 columns by 30 rows).
     await new Promise((resolve) => setTimeout(resolve, STAYS_UP))
-    if (s.dialog !== asked) return // (Esc closed it meanwhile)
+    if (s.dialog !== asked || s.closed) return // (Esc closed it meanwhile, or the window went)
     close()
     focusRow(s, ["youtube"]) // the keyboard, to the row's new button
   }

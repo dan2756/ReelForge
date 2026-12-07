@@ -50,6 +50,11 @@ export function progress(frame: Frame, name: string, key: unknown, ms = 600, eas
   return m.t.update(frame)
 }
 
+/** A new window's things move in again (its tiles count up, its charts grow in), from the start. */
+export function resetMotion() {
+  moving.clear()
+}
+
 /** The redraw each window (its frame) has asked for, and when it's due. */
 const wakes = new WeakMap<Frame, { timer: ReturnType<typeof setTimeout>; due: number }>()
 

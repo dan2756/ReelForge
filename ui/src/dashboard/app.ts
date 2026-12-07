@@ -214,7 +214,7 @@ export function headerFit(width: number, name: string, tabsW: (gap: number) => n
     const room = width - 2 - (mark ? markW : 0) - 5 - tabsW(gap) - 2 - right(words, when) - 1
     if (room >= want) return { mark, words, when, gap, nameRoom: room }
   }
-  return { mark: false, words: false, when: true, gap: 1, nameRoom: Math.min(want, 12) } // (the tabs slide: it keeps its few columns)
+  return { mark: false, words: false, when: false, gap: 1, nameRoom: Math.min(want, 12) } // (the room goes to the tabs, which slide)
 }
 
 function header(frame: Frame, s: DashState) {

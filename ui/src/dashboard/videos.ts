@@ -75,7 +75,7 @@ export function videos(frame: Frame, rect: Rect, s: DashState) {
 }
 
 /** What badges are, under the line of them while the pointer is on it (over the chart under it). */
-function badgesHow(frame: Frame, line: Rect, how: string) {
+export function badgesHow(frame: Frame, line: Rect, how: string) {
   const width = Math.min(70, line.columns - 2)
   const text = wrapText(how, width - 4)
   const box = { x: line.x + 1, y: line.y + 1, columns: width, rows: text.length + 2 }

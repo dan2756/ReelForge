@@ -3,7 +3,7 @@
 // buttons, and its followers over the time ReelForge has been reading them, as a glowing curve. Above them, one line for
 // the browser extension: it posts from your everyday browser, which is apart from these accounts.
 
-import type { Frame, Rect } from "tui"
+import { truncate as truncateText, type Frame, type Rect } from "tui"
 import { pointsChart } from "../kit/area.ts"
 import { put } from "../kit/clip.ts"
 import { button, buttonWidth, segs } from "../kit/control.ts"
@@ -175,7 +175,7 @@ function connected(frame: Frame, rect: Rect, s: DashState, p: AccountPanelView) 
   if (was.length) {
     // stats read under another @handle before: keep them or forget them (the panel's amber line says they're there).
     // A long old handle is cut inside the label, with its …
-    const first = was[0]!.length > 18 ? `${was[0]!.slice(0, 17)}…` : was[0]!
+    const first = truncateText(was[0]!, 18, "…") // (by the columns it takes)
     list.push({
       id: `was-${p.key}`,
       label: `Stats from ${first}${was.length > 1 ? ` +${was.length - 1}` : ""}…`,

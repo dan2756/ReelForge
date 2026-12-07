@@ -4,7 +4,7 @@
 // deleting another one (the Settings tab's Profiles panel deletes them too, and restores them). Picking a profile shows
 // it in this window: ui/src/root.ts starts the Python side again on it.
 
-import { definePrimitive, type Frame, type Key, type PrimitiveContext, type Rect, type RootProps } from "tui"
+import { definePrimitive, matchesShortcut, truncate, type Frame, type Key, type PrimitiveContext, type Rect, type RootProps } from "tui"
 import { clip, fillRect, put } from "../kit/clip.ts"
 import { control, focusId, isPress, placed, segs } from "../kit/control.ts"
 import { wrapSegs } from "../kit/markdown.ts"
@@ -44,7 +44,7 @@ function rowSegs(row: ProfileRow, width: number, highlighted: boolean): Segs {
   const used = cellLen(out.map((x) => x[0]).join("")) + cellLen(right.map((x) => x[0]).join("")) + 2
   let name = row.name
   const room = Math.max(width - used, 8)
-  if (cellLen(name) > room) name = name.slice(0, Math.max(room - 1, 1)) + "…"
+  if (cellLen(name) > room) name = truncate(name, room, "…") // (by the columns it takes: a CJK letter is two)
   out.push([name, row.current ? `bold ${DASH.text}` : highlighted ? DASH.text : DASH.muted])
   out.push([" ".repeat(Math.max(width - used - cellLen(name) + 2, 1)), ""])
   return [...out, ...right]
@@ -117,7 +117,8 @@ export function profilesDialog(frame: Frame, s: DashState, data: ProfilesMenu, c
   }
   const onKey = (key: Key) => {
     const n = items.length
-    if (key.name === "escape") close()
+    if (matchesShortcut(key, "ctrl+q") || matchesShortcut(key, "ctrl+c")) s.quit(0) // (as anywhere in the window)
+    else if (key.name === "escape") close()
     else if (key.name === "up") pick((index - 1 + n) % n)
     else if (key.name === "down") pick((index + 1) % n)
     else if (isPress(key)) run(items[index])
@@ -155,7 +156,10 @@ export function profilesDialog(frame: Frame, s: DashState, data: ProfilesMenu, c
         // a profile's row: a click opens it, or deletes it on its Delete
         data.rows.forEach((row, i) => {
           const rowRect = { x, y, columns: width, rows: 1 }
-          const removeAt = !row.current && !row.main ? width - cellLen(" Delete ") : -1 // the whole pill
+          // where Delete is drawn on this row, the whole pill (-1: it has none)
+          const drawn = rowSegs(row, width, i === index)
+          const pill = drawn.findIndex((sg) => sg[0] === " Delete ")
+          const removeAt = pill < 0 ? -1 : cellLen(drawn.slice(0, pill).map((sg) => sg[0]).join(""))
           const mouse = (key: Key) => {
             const m = key.mouse
             if (!m) return false

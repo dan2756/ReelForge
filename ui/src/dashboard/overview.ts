@@ -6,7 +6,7 @@
 import type { Frame, Rect } from "tui"
 import { areaChart } from "../kit/area.ts"
 import { clip, put } from "../kit/clip.ts"
-import { segs, lines as drawLines } from "../kit/control.ts"
+import { hovered, segs, lines as drawLines } from "../kit/control.ts"
 import { table } from "../kit/lists.ts"
 import { progress } from "../kit/motion.ts"
 import { panel, reading, scroller } from "../kit/panel.ts"
@@ -19,6 +19,7 @@ import { BLUE, DASH, rgbOf } from "../theme.ts"
 import { cardLines, wrapLines } from "./cards.ts"
 import type { DashState } from "./state.ts"
 import { metricTitle, pickVariant } from "./titles.ts"
+import { badgesHow } from "./videos.ts"
 import type { CardView, MetricView, TableView, TrendsView, Variant } from "./types.ts"
 
 type Hex = `#${string}`
@@ -53,6 +54,9 @@ export function overview(frame: Frame, rect: Rect, s: DashState) {
     const latestRows = Math.min(11, Math.max(6, Math.floor(right.rows / 3)))
     top(frame, { ...right, rows: right.rows - latestRows - 1 }, s)
     latest(frame, { ...right, y: right.y + right.rows - latestRows, rows: latestRows }, s)
+    // what badges are, over the charts while the pointer is on the strip
+    const strip = { ...rect, y: rect.y + TILE_ROWS + 1, rows: badgeRows }
+    if (badgeRows && hovered(frame, strip)) badgesHow(frame, strip, s.init.badges_how)
     return
   }
   // A narrow window: the same pieces one under another, scrolling.
@@ -222,7 +226,7 @@ function trends(frame: Frame, rect: Rect, s: DashState, only?: "views" | "small"
   }
 }
 
-const hovered = new Map<string, number | null>()
+const pointedAt = new Map<string, number | null>()
 
 /** One chart: its title (the numbers that matter, or the bucket under the pointer's), chips at its right, a key under
  * it, and the areas of what each platform gained per bucket, stacked. */
@@ -230,7 +234,7 @@ function metric(frame: Frame, rect: Rect, s: DashState, name: string, view: Metr
   panel(frame, rect, {}, (inner) => {
     const v: Variant | null = view?.variants?.length ? pickVariant(view.variants, inner.columns - 8) : null
     const rightW = right ? segsLen(right) : 0
-    const slot = hovered.get(name) ?? null
+    const slot = pointedAt.get(name) ?? null
     const title: Parts = view?.variants ? metricTitle(name, view, v, slot) : [[[[name.toUpperCase(), "bold"]], 0]]
     const titleSegs = fit(title, inner.columns - rightW - 2).map((sg): [string, string?, ...[]] => [sg[0], sg[1] === "bold" ? "bold #ffffff" : sg[1]])
     segs(frame, inner.x, inner.y, titleSegs as Segs, { width: inner.columns - rightW - 2 })
@@ -243,7 +247,7 @@ function metric(frame: Frame, rect: Rect, s: DashState, name: string, view: Metr
     const chart = { x: inner.x, y: y + 1, columns: inner.columns, rows: inner.y + inner.rows - y - 1 }
     if (!v) {
       if (view?.empty) put(frame, chart.x, chart.y + 1, view.empty, { fg: DASH.faint as Hex }, chart)
-      hovered.set(name, null)
+      pointedAt.set(name, null)
       return
     }
     const grow = progress(frame, `chart:${name}`, range, 700)
@@ -265,7 +269,7 @@ function metric(frame: Frame, rect: Rect, s: DashState, name: string, view: Metr
       },
     })
     if (got !== slot) {
-      hovered.set(name, got)
+      pointedAt.set(name, got)
       frame.redraw()
     }
   })

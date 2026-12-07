@@ -59,6 +59,19 @@ describe("the Videos tab", () => {
     expect(await until(h, "WHICH VIDEO IS THIS?")).toBe(true)
   })
 
+  test("the wheel scrolls the table, and it stays where the wheel put it", async () => {
+    const h = await window("videos", [140, 30])
+    const head = h.screen().findIndex((r) => r.includes("Views 12h"))
+    const first = () => (h.screen()[head + 1] ?? "").replace(/\s+/g, " ").slice(0, 40)
+    const before = first()
+    for (let i = 0; i < 3; i++) h.app.wheel(30, head + 3, "down")
+    await h.settle(400)
+    const after = first()
+    expect(after).not.toBe(before) // it scrolled: the highlighted first row is out of view now
+    await h.settle(600)
+    expect(first()).toBe(after) // ... and nothing pulled it back to the highlighted row
+  })
+
   test("a header sorts, and again flips the order", async () => {
     const h = await window("videos")
     expect(h.text()).not.toContain("Views 12h ▼")

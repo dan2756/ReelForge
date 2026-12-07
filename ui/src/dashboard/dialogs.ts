@@ -20,19 +20,18 @@ import { deleteProfileDialog, profilesDialog } from "./profiles.ts"
 import { discardProfileDialog, factoryResetDialog, moveFolderDialog, uninstallDialog } from "./settings.ts"
 import type { DashState } from "./state.ts"
 
-/** Whether a dialog was open in the frame before, and what had the keyboard before the first of them opened. */
-let wasOpen = false
-let back: string | null = null
-
 export function dialogs(frame: Frame, s: DashState) {
+  // whether a dialog was open in the frame before, and what had the keyboard before the first of them opened (kept by
+  // the window: another profile's window starts afresh)
+  const k = s.keep("dialogs", () => ({ wasOpen: false, back: null as string | null }))
   const d = s.dialog
-  if (d && !wasOpen) back = frame.focused
-  if (!d && wasOpen && back) {
-    frame.focused = back
-    back = null
+  if (d && !k.wasOpen) k.back = frame.focused
+  if (!d && k.wasOpen && k.back) {
+    frame.focused = k.back
+    k.back = null
     frame.redraw()
   }
-  wasOpen = Boolean(d)
+  k.wasOpen = Boolean(d)
   if (!d) return
   const close = () => s.set({ dialog: null })
   switch (d.kind) {

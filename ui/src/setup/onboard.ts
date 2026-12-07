@@ -131,7 +131,25 @@ export class Onboard {
     this.s.redraw()
   }
 
-  private async next() {
+  /** Next or Back is on its way to the Python side: another press waits for it (a double click on Next moved on two
+   * steps, the second one never seen), and an answer about a step that isn't the one showing is dropped. */
+  private stepping = false
+
+  private async oneAtATime(go: () => Promise<void>) {
+    if (this.stepping) return
+    this.stepping = true
+    try {
+      await go()
+    } finally {
+      this.stepping = false
+    }
+  }
+
+  private next() {
+    return this.oneAtATime(() => this.goNext())
+  }
+
+  private async goNext() {
     const step = this.step
     if (!step) return
     const { bridge } = this.s
@@ -147,7 +165,7 @@ export class Onboard {
       return this.s.redraw()
     }
     const res = await bridge.ask<{ ok: boolean; step?: Step; errors?: Record<string, string>; first?: string; status?: string }>("onboard_next", this.raws)
-    if (!res) return
+    if (!res || this.step !== step) return
     if (res.ok && res.step) return this.show(res.step)
     this.errors = res.errors ?? {}
     this.status = res.status ?? ""
@@ -159,9 +177,12 @@ export class Onboard {
     this.s.redraw()
   }
 
-  private async back() {
-    const s = await this.s.bridge.ask<Step | null>("onboard_back", this.raws)
-    if (s) this.show(s)
+  private back() {
+    return this.oneAtATime(async () => {
+      const from = this.step
+      const s = await this.s.bridge.ask<Step | null>("onboard_back", this.raws)
+      if (s && this.step === from) this.show(s)
+    })
   }
 
   /** A platform's sign-up guide (or the Gmail one, "gmail"); the handle you type there goes into its box here. */
@@ -204,9 +225,11 @@ export class Onboard {
     put(frame, right.x, right.y + 1, this.step?.title ?? "", { fg: "#ffffff", bold: true }, right)
     const bottom = right.y + right.rows
     const view = { x: right.x, y: right.y + 2, columns: right.columns, rows: Math.max(1, right.rows - 5) }
+    // (taller than the view: the words leave a column of air beside the scrollbar)
     let total = this.questions(frame, { ...view, rows: 0 }, false)
-    if (total > view.rows) total = this.questions(frame, { ...view, columns: view.columns - 1, rows: 0 }, false)
-    scroller(frame, SCROLL, view, total, (c) => this.questions(frame, c, true))
+    const over = total > view.rows
+    if (over) total = this.questions(frame, { ...view, columns: view.columns - 2, rows: 0 }, false)
+    scroller(frame, SCROLL, view, total, (c) => this.questions(frame, over ? { ...c, columns: c.columns - 1 } : c, true))
     // Back, Next (or Create), and what Next said
     const w = roomy ? 22 : 12
     const isReview = this.step?.key === "review"

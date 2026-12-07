@@ -53,20 +53,20 @@ export function wrap(text: string, width: number): string[] {
   return out
 }
 
-/** When the drawer last opened: what "Reading your notifications…" counts from. */
-let openedAt: number | null = null
-/** The keyboard went to Close as the drawer opened because its list wasn't there yet: it moves onto the newest
- * notification when the list comes, unless it has been moved since. */
-let waiting = false
+/** What the drawer keeps, for as long as its window lasts. openedAt: when it last opened, what "Reading your
+ * notifications…" counts from. waiting: the keyboard went to Close as it opened because its list wasn't there yet: it
+ * moves onto the newest notification when the list comes, unless it has been moved since. */
+const own = (s: DashState) => s.keep("drawer", () => ({ openedAt: null as number | null, waiting: false }))
 
 /** The drawer, sliding in while it's open and out when it closes. */
 export function drawer(frame: Frame, s: DashState) {
+  const d = own(s)
   const shown = tween(frame, "drawer", s.drawer ? 1 : 0, { ms: s.drawer ? 220 : 160 })
   if (!s.drawer) {
-    openedAt = null
-    waiting = false
-  } else if (openedAt === null || frame.time < openedAt) {
-    openedAt = frame.time
+    d.openedAt = null
+    d.waiting = false
+  } else if (d.openedAt === null || frame.time < d.openedAt) {
+    d.openedAt = frame.time
     // the keyboard goes into the drawer as it opens (n and the inbox give it there already; a window that starts with
     // the drawer open hasn't), on the newest notification, so Enter opens it
     if (!frame.focused.startsWith("notes")) frame.focused = "notes-list/face"
@@ -91,6 +91,7 @@ export function drawer(frame: Frame, s: DashState) {
 }
 
 function notes(frame: Frame, rect: Rect, s: DashState, over: boolean) {
+  const d = own(s)
   const view = s.bridge.view<NotesView>("notes")
   const y = rect.y
   // Nothing in the list (it hasn't come, or Clear all left nothing): the keyboard goes to Close, not nowhere, and back
@@ -98,13 +99,13 @@ function notes(frame: Frame, rect: Rect, s: DashState, over: boolean) {
   const empty = !view?.items.length
   if (empty && /^notes-(list|tools)/.test(frame.focused)) {
     frame.focused = "notes-close/face"
-    waiting = !view
+    d.waiting = !view
     frame.redraw()
-  } else if (!empty && waiting && frame.focused === "notes-close/face") {
+  } else if (!empty && d.waiting && frame.focused === "notes-close/face") {
     frame.focused = "notes-list/face"
-    waiting = false
+    d.waiting = false
     frame.redraw()
-  } else if (frame.focused !== "notes-close/face") waiting = false
+  } else if (frame.focused !== "notes-close/face") d.waiting = false
   // the heading, and Close at its right (drawn by the window itself until the list comes: a drawer still reading has
   // Close for the keyboard too)
   const close = view?.close ?? CLOSE
@@ -112,7 +113,7 @@ function notes(frame: Frame, rect: Rect, s: DashState, over: boolean) {
   segs(frame, rect.x + rect.columns - segsLen(close), y, close, { focus: "notes-close" })
   segs(frame, rect.x, y + 2, view?.tools, { width: rect.columns, focus: "notes-tools" })
   const list = { ...rect, y: y + 4, rows: rect.y + rect.rows - y - 4 }
-  if (!view) return reading(frame, { ...rect, y: y + 2, rows: rect.rows - 2 }, "your notifications", openedAt ?? frame.time, AGAIN)
+  if (!view) return reading(frame, { ...rect, y: y + 2, rows: rect.rows - 2 }, "your notifications", d.openedAt ?? frame.time, AGAIN)
   if (list.rows < 1) return
   const markW = 4
   const textW = Math.max(list.columns - 3 - markW - ASIDE, 8) // 3: the highlighted one's edge and its gap, and the scrollbar
