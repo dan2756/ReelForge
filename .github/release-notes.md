@@ -1,3 +1,15 @@
+## What's new in 3.3.0
+
+- **A new look for the whole window.** ReelForge's window and first-time setup are rebuilt with tui: black, with panels a step lighter.
+  - Big numbers are drawn in pixels, and the charts are glowing curves, stacked by platform.
+  - An amber ▼ with the video's name marks where each one went up. Point at a chart to read its numbers.
+  - Everything is where it was: the same tabs, buttons, keys and dialogs, from 80x24 up.
+- **Inbox at the top right.** Your notifications open from Inbox, with how many are new beside it.
+- **Steadier when an answer is slow.** A dialog or setup step you've closed or left ignores an answer that arrives late.
+  - The keyboard stays where you put it, and nothing opens over the question you're answering.
+- **Long folder paths wrap at a folder.** A path too long for its line breaks after a / or \, not inside a folder's name.
+- **Updates take the old window away.** Updating removes window files the new version no longer has.
+
 ## What's new in 3.2.0
 
 - **Use the whole window from the keyboard.** Rows of choices are one Tab stop: the arrow keys move along them and Enter presses.

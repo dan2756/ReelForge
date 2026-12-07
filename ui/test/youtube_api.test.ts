@@ -694,7 +694,8 @@ describe("a window opened afterwards", () => {
     await google(h, "end_grant") // the stand-in ends the sign-in: revoked there, or its seven days are up
     await ask(h)
     await yes(h)
-    await until(h, () => youtube(h).state === "failed" && row(h).includes("Connect API"))
+    // (the row and the API's status are two views the Python side sends: wait for both)
+    await until(h, () => youtube(h).state === "failed" && row(h).includes("Connect API") && flat(h).includes("● YouTube API: connect again"))
     const why = "YouTube's sign-in has run out or was taken back at Google. Connect again. While your Google Cloud consent screen is in Testing, Google ends it after 7 days."
     expect(row(h)).toContain(`× failed: ${why} Nothing was posted.`)
     expect(row(h)).toMatch(/▐ Connect API ▌$/)

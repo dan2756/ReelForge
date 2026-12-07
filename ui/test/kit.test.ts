@@ -7,10 +7,11 @@ import { headerFit, tabWindow } from "../src/dashboard/app.ts"
 import { clip, put } from "../src/kit/clip.ts"
 import { button, control, segs } from "../src/kit/control.ts"
 import { textBox } from "../src/kit/fields.ts"
+import { wrapSegs } from "../src/kit/markdown.ts"
 import { stretched } from "../src/kit/lists.ts"
 import { wrapText } from "../src/kit/panel.ts"
 import { digitsCells, hasDigits, picture, shown } from "../src/kit/pixels.ts"
-import { cellLen } from "../src/lib/styled.ts"
+import { cellLen, type Segs } from "../src/lib/styled.ts"
 import { DASH } from "../src/theme.ts"
 
 /** A screen `columns` by `rows` drawn once by `draw`, inside a fresh clip and picture. */
@@ -146,6 +147,14 @@ describe("cutting and wrapping text by the columns it takes", () => {
       segs(frame, 0, 0, [["チャンネル名前", "#ffffff"]], { width: 7 })
     })
     expect(cellLen(app.screen()[0]!.trimEnd())).toBeLessThanOrEqual(7)
+  })
+
+  test("a path wider than a line breaks after a folder, never inside a folder's name", () => {
+    const path = "/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/reelforge-settings-ULV6Bd-home/ReelForge"
+    const text = (line: Segs) => line.map((s) => s[0]).join("")
+    // (cut by columns, the first line would end in "-home/Reel")
+    expect(wrapSegs([[path, ""]], 92).map(text)).toEqual(["/private/var/folders/q2/p1t6rgxj5fj32g1dc7dmd49r0000gn/T/reelforge-settings-ULV6Bd-home/", "ReelForge"])
+    expect(wrapSegs([["C:\\Users\\you\\ReelForge", ""]], 12).map(text)).toEqual(["C:\\Users\\", "you\\", "ReelForge"])
   })
 
   test("a word wider than a line breaks by the columns its letters take", () => {

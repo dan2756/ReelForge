@@ -119,7 +119,7 @@ dialog that is longer than the window.
 
 The window is calm and dark, so your numbers stand out: each platform keeps its own colour (TikTok cyan, YouTube red,
 Instagram purple, X white), green and red show what went up and down, and amber marks where each video went up.
-Numbers count up and charts grow in as they arrive, and the tabs slide. Under **↻ Refresh** at the top is when your
+Numbers count up and charts grow in as they arrive, and the tabs slide. Beside **↻ Refresh** at the top is when your
 stats were last read (in amber while a read is under way), and if a platform's last read failed, the bottom left of
 the window says so: click it for Accounts. It is drawn for a window of 80 columns by 24 rows and up: in a small one
 the panels stack and the tab scrolls (the mouse wheel, or Page Up and Page Down) instead of squeezing, and on
@@ -133,13 +133,13 @@ Terminal.
 A tile for each platform you've connected, and one for them all: your followers in big numbers, today's change,
 your views and likes, and your views hour by hour (on All platforms, each platform's share). Under them, today's
 badges, then the views, followers and likes you gained each hour (or each few hours, or day: pick 24H, 48H, 7D or
-30D), stacked by platform, with a mark where each video went up. Hours your computer was off are filled in with an
-estimate, hatched. Point at a bar to read its numbers, and click a platform's name to hide it. Beside the charts are
-your top videos (with their views 12 hours in) and how the latest one is doing. The bell at the top right collects
-milestones, new videos ready to post and updates, and shows how many are new on its shoulder; in a wide window they
-open beside the tab, so it stays in view. Click a notification to see what it's about: a video that's taking off
-opens on the Videos tab, highlighted, and a finished video is picked out on Publish. The × beside a notification
-deletes it, and Clear all deletes them all.
+30D), stacked by platform as glowing curves, with an amber ▼ where each video went up. Hours your computer was off
+are filled in with an estimate, hatched. Point at a chart to read its numbers, and click a platform's name to hide
+it. Beside the charts are your top videos (with their views 12 hours in) and how the latest one is doing. **Inbox** at
+the top right collects milestones, new videos ready to post and updates, and shows how many are new beside it; in a
+wide window they open beside the tab, so it stays in view. Click a notification to see what it's about: a video
+that's taking off opens on the Videos tab, highlighted, and a finished video is picked out on Publish. The × beside a
+notification deletes it, and Clear all deletes them all.
 
 <p align="center">
   <img src="docs/screenshots/app-notifications.png" width="49%" alt="The Overview tab with the notifications open">
@@ -275,7 +275,7 @@ green button at the top right.
 
 ## Updates
 
-When a new version is out, the bell tells you, and the **Updates** tab (`reelforge updates`) gets a red dot and shows
+When a new version is out, the inbox tells you, and the **Updates** tab (`reelforge updates`) gets a red dot and shows
 what's new. Click **Update and restart** to install it: the anvil hammers while it installs and hops once it's in.
 Your channel, videos, stats and settings stay as they are, and your AI's instructions are refreshed for the new
 version. If you use the browser extension, press Reload on its card on your browser's extensions page afterwards:

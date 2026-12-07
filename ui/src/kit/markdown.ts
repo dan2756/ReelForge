@@ -170,7 +170,8 @@ function chunks(text: string, width: number): string[] {
 }
 
 /** One line of styled text wrapped at its spaces to `width` columns, each piece keeping its styles and actions (a
- * word longer than a line is broken inside it). The spaces it starts with stay, on its first line. */
+ * word longer than a line is broken inside it, after a / or \ if it's a path). The spaces it starts with stay, on its
+ * first line. */
 export function wrapSegs(line: Segs, width: number): Segs[] {
   const room = Math.max(1, width)
   // one entry a character, with its segment's style and action
@@ -200,11 +201,27 @@ export function wrapSegs(line: Segs, width: number): Segs[] {
       row.push(...spaces)
       used += before
     }
+    let start = row.length // where this word starts on the row
     for (const c of word) {
       if (used + c.w > room && row.length) {
+        // a path breaks after its last / or \ on the row, not inside a folder's name (when what moves still fits)
+        let cut = row.length
+        for (let n = row.length - 1; n > start; n--)
+          if (row[n - 1]!.ch === "/" || row[n - 1]!.ch === "\\") {
+            cut = n
+            break
+          }
+        let moved = row.splice(cut)
+        let movedW = moved.reduce((n, m) => n + m.w, 0)
+        if (movedW + c.w > room) {
+          row.push(...moved)
+          moved = []
+          movedW = 0
+        }
         rows.push(row)
-        row = []
-        used = 0
+        row = moved
+        used = movedW
+        start = 0
       }
       row.push(c)
       used += c.w
