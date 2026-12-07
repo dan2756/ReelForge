@@ -69,6 +69,7 @@ export function stretched(columns: Column[], width: number, key: string, hold?: 
 
 const offsets = new Map<string, number>()
 const headAt = new Map<string, number>()
+const following = new Map<string, string | null>() // the option each list last brought into view
 
 function move(key: Key, index: number, count: number, page: number): number | null {
   switch (key.name) {
@@ -254,8 +255,9 @@ export interface OptionsOptions {
   spaced?: boolean
   /** No row backgrounds: only the lit edge marks the highlighted one. */
   flat?: boolean
-  /** Drawn at the right of each option (a notification's ×): what it draws, and what a click on it does. */
-  aside?: { text: string; press: (id: string) => void }
+  /** Drawn at the right of each option (a notification's ×): what it draws, what a click on it does, and first: beside
+   * its first line (the middle one unless so). */
+  aside?: { text: string; press: (id: string) => void; first?: boolean }
   /** Shows the highlighted option even while the list doesn't have the keyboard. */
   cursor?: boolean
 }
@@ -272,7 +274,10 @@ export function optionList(frame: Frame, id: string, rect: Rect, items: Option[]
     acc += h
   }
   let offset = offsets.get(id) ?? 0
-  if (index >= 0) {
+  // the highlighted one is brought into view when it changes (the wheel can scroll it away after that)
+  const moved = following.get(id) !== (o.selected ?? null)
+  following.set(id, o.selected ?? null)
+  if (index >= 0 && moved) {
     const top = tops[index]!
     const bottom = top + (items[index]!.lines.length)
     if (top < offset) offset = top
@@ -339,7 +344,11 @@ export function optionList(frame: Frame, id: string, rect: Rect, items: Option[]
           const draw = () => {
             put(frame, rect.x, y, here ? "▌" : " ", { fg: (focused ? DASH.focus : DASH.faint) as Hex })
             segs(frame, rect.x + 2, y, line, { width: width - 2 - (o.aside ? 3 : 0), base: it.disabled ? DASH.faint : undefined })
-            if (o.aside && k === Math.floor((it.lines.length - 1) / 2)) put(frame, rect.x + width - 2, y, o.aside.text, { fg: DASH.faint as Hex })
+            // (first: beside the option's first line, a notification's title; red under the pointer, as what it does)
+            if (o.aside && k === (o.aside.first ? 0 : Math.floor((it.lines.length - 1) / 2))) {
+              const over = hover && frame.pointer.x >= rect.x + width - 3
+              put(frame, rect.x + width - 2, y, o.aside.text, { fg: (over ? DASH.bad : DASH.faint) as Hex, bold: over })
+            }
           }
           if (bg) {
             fillRect(frame, { x: rect.x, y, columns: width, rows: 1 }, { bg: bg as Hex })

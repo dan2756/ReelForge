@@ -7,7 +7,7 @@ import { cellLen, wrappedRows, type Segs } from "../lib/styled"
 import { DASH, PICKED, hex, mix, rgbOf } from "../theme"
 import { clip, fillRect, put } from "./clip"
 import { button, control, isPress, placed, segs } from "./control"
-import { picture } from "./pixels"
+import { picture, shown } from "./pixels"
 import { tween } from "./motion"
 
 type Hex = `#${string}`
@@ -45,7 +45,7 @@ export function panel(frame: Frame, rect: Rect, o: PanelOptions, body?: (inner: 
   }
   picture.flush(frame, rect)
   if (!body) return
-  clip.push(rect, color)
+  clip.push(rect, shown(color)) // the words sit on the colour its pixels show, with no seam round them
   try {
     body(inner)
   } finally {
@@ -62,11 +62,12 @@ export function heading(frame: Frame, x: number, y: number, title: string, sub?:
 }
 
 /** "Reading your stats…": what a part shows until its view arrives, and what to do if nothing has come in a while. */
-export function reading(frame: Frame, rect: Rect, what: string, since: number) {
+export function reading(frame: Frame, rect: Rect, what: string, since: number, again = "press r to read again") {
   const late = frame.time - since > READING.lateMs
   put(frame, rect.x, rect.y, `Reading ${what}…`, { fg: DASH.muted as Hex }, rect)
-  if (late)
-    put(frame, rect.x, rect.y + 1, "This is taking a while. If nothing comes, press r to read again, or close ReelForge and run reelforge doctor.", { fg: DASH.faint as Hex }, rect)
+  // (again: what reads this part again; r reads the stats, not the notifications or the version)
+  const width = Math.min(rect.columns, clip.rect.x + clip.rect.columns - rect.x) // (never past the clip's edge)
+  if (late) para(frame, rect.x, rect.y + 1, width, `This is taking a while. If nothing comes, ${again}, or close ReelForge and run reelforge doctor.`, { fg: DASH.faint })
   else frame.animate()
 }
 export const READING = { lateMs: 10_000 }
@@ -125,6 +126,10 @@ const Modal = definePrimitive({
           part.props.onClose()
           return true
         }
+        // (nothing behind a dialog takes keys, the window's own included: Page Up and Page Down scroll what scrolls in
+        // it from here, the views named after it, never the tab behind it)
+        if (key.name === "pageup" || key.name === "pagedown")
+          for (const [id, page] of [...pages].reverse()) if (id.startsWith(`${part.props.id}:`) && page(key)) return true
         return false
       },
     }),
@@ -285,7 +290,12 @@ export function scroller(frame: Frame, id: string, rect: Rect, total: number, bo
         frame.redraw()
       }
     }
-    pages.set(id, (key) => (key.name === "pageup" ? scroll(offset - (rect.rows - 1)) : key.name === "pagedown" ? scroll(offset + (rect.rows - 1)) : false))
+    // the newest drawn last, and only while it's drawn: a dialog that closed or a tab left behind keeps none
+    const drawn = frame.generation
+    pages.delete(id)
+    pages.set(id, (key) =>
+      frame.generation !== drawn ? false : key.name === "pageup" ? scroll(offset - (rect.rows - 1)) : key.name === "pagedown" ? scroll(offset + (rect.rows - 1)) : false,
+    )
     const size = Math.max(1, Math.round((rect.rows / total) * rect.rows))
     const start = Math.min(rect.rows - size, Math.round((offset / Math.max(max, 1)) * (rect.rows - size)))
     for (let y = 0; y < rect.rows; y++) {
@@ -298,8 +308,20 @@ export function scroller(frame: Frame, id: string, rect: Rect, total: number, bo
 /** Page Up / Page Down for the views that scroll, newest first: the window sends those keys here. */
 export const pages = new Map<string, (key: Key) => boolean>()
 
+/** A new window starts every view that scrolls at its top. */
+export function resetScrolls() {
+  offsets.clear()
+  lastFocus.clear()
+  pages.clear()
+}
+
 export function scrollTo(id: string, offset: number) {
   offsets.set(id, Math.max(0, offset))
+}
+
+/** How far a view that scrolls is scrolled now, in rows. */
+export function scrollOffset(id: string): number {
+  return offsets.get(id) ?? 0
 }
 
 // ---------------------------------------------------------------- pop-ups
@@ -357,7 +379,9 @@ export function drawToasts(frame: Frame, top: number) {
     const slide = tween(frame, `toast:${t.id}`, 0, { from: 6, ms: 220 })
     const rect = { x: frame.rect.columns - width - 2 + Math.round(slide), y, columns: width, rows }
     const color = SEVERITY[t.severity ?? "info"] ?? DASH.info
-    control(frame, `toast-${t.id}`, rect, { focusable: false, mouse: (key) => (isPress(key) ? (toasts.remove(t.id), true) : false) }, () => {
+    // (the row under it too: a click between two pop-ups closes the one above, never what's under them)
+    const hit = { ...rect, rows: rows + 1 }
+    control(frame, `toast-${t.id}`, hit, { focusable: false, mouse: (key) => (isPress(key) ? (toasts.remove(t.id), true) : false) }, () => {
       fillRect(frame, rect, { bg: DASH.overlay as Hex })
       clip.on(DASH.overlay, () => {
         for (let r = 0; r < rows; r++) put(frame, rect.x, rect.y + r, "▌", { fg: color as Hex })

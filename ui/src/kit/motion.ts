@@ -7,7 +7,8 @@ import { createTransition, easeOut, type Easing, type Frame, type Transition } f
 
 export const MOTION = process.env.REELFORGE_MOTION !== "0"
 
-const moving = new Map<string, { t: Transition; key: unknown; seen: number }>()
+// at: the frame's clock when it was last asked (a clock that went back is another window's: it starts afresh)
+const moving = new Map<string, { t: Transition; key: unknown; seen: number; at: number }>()
 let generation = 0
 
 /** Call once a frame, first: what wasn't asked for in the last frame is forgotten. */
@@ -21,11 +22,12 @@ export function motionFrame() {
 export function tween(frame: Frame, name: string, target: number, { from, ms = 600, easing = easeOut }: { from?: number; ms?: number; easing?: Easing } = {}): number {
   if (!MOTION || !Number.isFinite(target)) return target
   let m = moving.get(name)
-  if (!m) {
-    m = { t: createTransition(from ?? target, { duration: ms, easing }), key: undefined, seen: generation }
+  if (!m || frame.time < m.at) {
+    m = { t: createTransition(from ?? target, { duration: ms, easing }), key: undefined, seen: generation, at: frame.time }
     moving.set(name, m)
   }
   m.seen = generation
+  m.at = frame.time
   if (m.t.target !== target) m.t.to(target)
   return m.t.update(frame)
 }
@@ -34,8 +36,8 @@ export function tween(frame: Frame, name: string, target: number, { from, ms = 6
 export function progress(frame: Frame, name: string, key: unknown, ms = 600, easing: Easing = easeOut): number {
   if (!MOTION) return 1
   let m = moving.get(name)
-  if (!m) {
-    m = { t: createTransition(0, { duration: ms, easing }), key, seen: generation }
+  if (!m || frame.time < m.at) {
+    m = { t: createTransition(0, { duration: ms, easing }), key, seen: generation, at: frame.time }
     m.t.to(1)
     moving.set(name, m)
   } else if (m.key !== key) {
@@ -44,6 +46,7 @@ export function progress(frame: Frame, name: string, key: unknown, ms = 600, eas
     m.t.to(1)
   }
   m.seen = generation
+  m.at = frame.time
   return m.t.update(frame)
 }
 

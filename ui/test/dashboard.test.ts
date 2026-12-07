@@ -85,7 +85,7 @@ describe("the Overview", () => {
 
   test("at 100 columns the pieces go one under another, and scroll", async () => {
     const h = await window("overview", [100, 40])
-    expect(h.text()).toMatch(/All/) // (a tile this narrow has the platforms' short names)
+    expect(h.text()).toMatch(/All/) // (a tile this narrow has the platforms' short names)
     await h.press("pagedown")
     await h.press("pagedown")
     expect(await until(h, "TOP PERFORMERS")).toBe(true)

@@ -1,21 +1,57 @@
 // The window's dialogs: what's open (DashState.dialog) drawn over the window. Each kind's dialog lives with what it's
-// about: the help and the small questions here, the post and the extension in posting.ts, YouTube's API in
-// youtube_api.ts, the profiles in profiles.ts, and the Settings tab's in settings.ts.
+// about: the help and the small questions in common_dialogs.ts, the post and the extension in posting.ts, YouTube's
+// API in youtube_api.ts, the profiles in profiles.ts, and the Settings tab's in settings.ts. A dialog that closes
+// gives the keyboard back to what had it when it opened.
 
 import type { Frame } from "tui"
-import { modal } from "../kit/panel"
-import { put } from "../kit/clip"
+import {
+  disconnectDialog,
+  episodeDialog,
+  handleChangeDialog,
+  helpDialog,
+  logDialog,
+  logoutDialog,
+  removeDialog,
+  signupDialog,
+} from "./common_dialogs"
 import { apiDialog, apiPostDialog } from "./youtube_api"
 import { extensionDialog, postDialog } from "./posting"
 import { deleteProfileDialog, profilesDialog } from "./profiles"
 import { discardProfileDialog, factoryResetDialog, moveFolderDialog, uninstallDialog } from "./settings"
 import type { DashState } from "./state"
 
+/** Whether a dialog was open in the frame before, and what had the keyboard before the first of them opened. */
+let wasOpen = false
+let back: string | null = null
+
 export function dialogs(frame: Frame, s: DashState) {
   const d = s.dialog
+  if (d && !wasOpen) back = frame.focused
+  if (!d && wasOpen && back) {
+    frame.focused = back
+    back = null
+    frame.redraw()
+  }
+  wasOpen = Boolean(d)
   if (!d) return
   const close = () => s.set({ dialog: null })
   switch (d.kind) {
+    case "help":
+      return helpDialog(frame, s, close)
+    case "log":
+      return logDialog(frame, s, d.data, close)
+    case "remove":
+      return removeDialog(frame, s, d.data, close)
+    case "episode":
+      return episodeDialog(frame, s, d.data, close)
+    case "signup":
+      return signupDialog(frame, s, d.data, close)
+    case "disconnect":
+      return disconnectDialog(frame, s, d.data, close)
+    case "logout":
+      return logoutDialog(frame, s, d.data, close)
+    case "handle_change":
+      return handleChangeDialog(frame, s, d.data, close)
     case "post":
       return postDialog(frame, s, d.data, close)
     case "extension":
@@ -36,10 +72,5 @@ export function dialogs(frame: Frame, s: DashState) {
       return uninstallDialog(frame, s, d.data, close)
     case "move_folder":
       return moveFolderDialog(frame, s, d.data, close)
-    default:
-      // help, log, remove, episode, signup, disconnect, logout, handle_change: being drawn again
-      modal(frame, `dialog-${d.kind}`, { title: d.kind, width: 60, rows: 2, onClose: close }, (inner) => {
-        put(frame, inner.x, inner.y, "This dialog is being drawn again.", { fg: "#a1a1a1" })
-      })
   }
 }

@@ -10,7 +10,7 @@ import type { Bridge } from "../bridge"
 import { clip, fillRect, put } from "../kit/clip"
 import { button, buttonWidth, control, focusId, isPress, placed, segs, setRunner } from "../kit/control"
 import { motionFrame, tween } from "../kit/motion"
-import { drawToasts, pages, toasts } from "../kit/panel"
+import { drawToasts, pages, resetScrolls, toasts } from "../kit/panel"
 import { picture } from "../kit/pixels"
 import { fit } from "../lib/fit"
 import { cellLen, segsLen, type Parts, type Segs } from "../lib/styled"
@@ -56,6 +56,7 @@ export class DashboardWindow {
   ) {
     const state = (this.state = new DashState(bridge, init, quit, nav))
     toasts.bind(redraw)
+    resetScrolls()
     this.offs = [
       state.subscribe(redraw),
       bridge.subscribe(redraw),
@@ -109,7 +110,7 @@ export class DashboardWindow {
     drawToasts(frame, 2)
   }
 
-  keys = (key: Key, _frame: Frame): boolean => {
+  keys = (key: Key, frame: Frame): boolean => {
     const s = this.state
     if (key.name === "mouse") return key.mouse?.action === "move" // the pointer moved: what's under it lights
     if (matchesShortcut(key, "ctrl+q") || matchesShortcut(key, "ctrl+c")) {
@@ -117,6 +118,11 @@ export class DashboardWindow {
       return true
     }
     if (key.name === "escape") {
+      // Esc leaves a text field first (its letters are the window's keys again), then closes the drawer
+      if (frame.focused.endsWith("/field")) {
+        frame.focused = "nowhere/face"
+        return true
+      }
       if (s.drawer) {
         s.toggleDrawer(false)
         return true
