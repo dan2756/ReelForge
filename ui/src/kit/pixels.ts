@@ -218,7 +218,8 @@ class Picture {
       // to the cell's full height.
       const cellTop = Math.floor(line / 2) * 2
       const mixed = Math.floor(line) > cellTop && this.at(left + x, cellTop) !== above
-      if (!mixed && this.edgeCount < this.edgeX.length) {
+      // (nor where it hasn't faded in yet: its first column's edge would be the colour above, a gap in the grid)
+      if (!mixed && share > 0 && this.edgeCount < this.edgeX.length) {
         const i = this.edgeCount++
         this.edgeX[i] = left + x
         this.edgeY[i] = line

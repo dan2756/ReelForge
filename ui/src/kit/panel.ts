@@ -333,8 +333,11 @@ export function resetScrolls() {
   resetControls()
 }
 
-export function scrollTo(id: string, offset: number) {
+/** Scroll a view to `offset`. given: the control that's about to have the keyboard there, which shouldn't scroll the
+ * view to itself (a step's first field, given the keyboard as the step opens: its words above it stay in view). */
+export function scrollTo(id: string, offset: number, given?: string) {
   offsets.set(id, Math.max(0, offset))
+  if (given) lastFocus.set(id, given)
 }
 
 /** How far a view that scrolls is scrolled now, in rows. */

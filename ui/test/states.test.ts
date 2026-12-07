@@ -82,7 +82,15 @@ describe("before a tab's view has arrived", () => {
     expect(w.text()).toContain("Reading your notifications…")
   })
 
-  test("a view that doesn't come says so after a while, with what to do", () => {
+  // (the window asks for one redraw when "Reading…" is late, on a real timer: the test's clock moves on, then the
+  // timer fires and the window draws)
+  const late = async (w: ReturnType<typeof silent>) => {
+    w.app.advance(1000)
+    await Bun.sleep(READING.lateMs + 100)
+    w.app.settle()
+  }
+
+  test("a view that doesn't come says so after a while, with what to do", async () => {
     READING.lateMs = 900
     for (const [tab, again] of [
       ["accounts", "If nothing comes, press r to read again, or close ReelForge and run reelforge doctor."],
@@ -90,7 +98,7 @@ describe("before a tab's view has arrived", () => {
     ] as const) {
       const w = silent(tab)
       expect(w.text()).not.toContain("This is taking a while")
-      w.app.advance(1000)
+      await late(w)
       const f = w.text().replace(/\s+/g, " ")
       expect(f).toContain(tab === "accounts" ? "Reading your accounts…" : "Reading which version you have…")
       expect(f).toContain(`This is taking a while. ${again}`)
@@ -98,10 +106,10 @@ describe("before a tab's view has arrived", () => {
     }
   })
 
-  test("... and in the drawer, which reads them again when it opens again", () => {
+  test("... and in the drawer, which reads them again when it opens again", async () => {
     READING.lateMs = 900
     const w = silent("overview", { drawer: true })
-    w.app.advance(1000)
+    await late(w)
     expect(w.text().replace(/\s+/g, " ")).toContain("press n twice (closing the notifications and opening them again reads them again)")
   })
 })

@@ -107,9 +107,10 @@ export class Onboard {
     this.errors = {}
     this.status = ""
     this.detail = ""
-    scrollTo(SCROLL, 0)
     const first = step.fields?.find((f) => f.visible)
-    this.focusOn(first ? fieldFocus(first) : focusId("next"))
+    const given = first ? fieldFocus(first) : focusId("next")
+    scrollTo(SCROLL, 0, given) // the step from its top: its first field has the keyboard without scrolling to it
+    this.focusOn(given)
   }
 
   private async change(key: string, value: unknown) {
