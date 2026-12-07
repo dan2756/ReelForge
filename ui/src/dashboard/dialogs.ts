@@ -19,20 +19,29 @@ import { extensionDialog, postDialog } from "./posting.ts"
 import { deleteProfileDialog, profilesDialog } from "./profiles.ts"
 import { discardProfileDialog, factoryResetDialog, moveFolderDialog, uninstallDialog } from "./settings.ts"
 import type { DashState } from "./state.ts"
+import { placed } from "../kit/control.ts"
 
 export function dialogs(frame: Frame, s: DashState) {
   // whether a dialog was open in the frame before, and what had the keyboard before the first of them opened (kept by
   // the window: another profile's window starts afresh)
-  const k = s.keep("dialogs", () => ({ wasOpen: false, back: null as string | null }))
+  const k = s.keep("dialogs", () => ({ wasOpen: false, back: null as string | null, inside: new Set<string>() }))
   const d = s.dialog
   if (d && !k.wasOpen) k.back = frame.focused
+  // closed: the keyboard goes back, unless something has taken it from the dialog's controls meanwhile (the row's
+  // Cancel, after a post's yes): then it stays where it was put
   if (!d && k.wasOpen && k.back) {
-    frame.focused = k.back
+    if (k.inside.has(frame.focused) || frame.focused === "") frame.focused = k.back
     k.back = null
     frame.redraw()
   }
   k.wasOpen = Boolean(d)
   if (!d) return
+  const before = new Set(placed.keys())
+  draw(frame, s, d)
+  k.inside = new Set([...placed.keys()].filter((id) => !before.has(id))) // the open dialog's own controls
+}
+
+function draw(frame: Frame, s: DashState, d: NonNullable<DashState["dialog"]>) {
   const close = () => s.set({ dialog: null })
   switch (d.kind) {
     case "help":

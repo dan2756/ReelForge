@@ -139,7 +139,9 @@ export function button(frame: Frame, id: string, x: number, y: number, label: st
     onPress(key)
     return true
   }
-  control(frame, id, rect, { focusable: !o.disabled, keys: press, mouse: press, label }, (focused, hover) => {
+  // (one that has the keyboard keeps it while it's disabled, pressing nothing: a button that greys out as it's pressed,
+  // Post… while the question is put together, would drop the keyboard to the top of the window)
+  control(frame, id, rect, { focusable: !o.disabled || frame.focused === focusId(id), keys: press, mouse: press, label }, (focused, hover) => {
     const lit = (focused || hover) && !o.disabled
     const ground = clip.ground
     const stops =

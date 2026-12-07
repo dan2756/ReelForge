@@ -58,16 +58,24 @@ export function apiLine(frame: Frame, s: DashState, rows: PostingRow[], width: n
 /** After the yes to a question before a post, once it has closed: the keyboard goes to the first button of the first
  * of these platforms' rows (its Cancel, while the post is under way), else to Post…. It went to nothing: the button
  * that opened the question had gone from the row, and the next Tab started again at the Caption box, ten stops away
- * from the row's new Cancel. */
+ * from the row's new Cancel. The row's new buttons come with the Python side's next word about it, which can take a
+ * moment on a busy computer: it looks again for up to two seconds, unless the keyboard has been moved meanwhile. */
 export function focusRow(s: DashState, keys: string[]) {
-  setTimeout(() => {
+  let tries = 0
+  let was: string | null = null
+  const look = () => {
     const f = s.frame
     if (!f || s.dialog || s.closed) return // (another profile's window has taken this one's place meanwhile)
+    if (was !== null && f.focused !== was) return // (moved by you: it stays where you put it)
+    was = f.focused
     const rows = s.bridge.view<PostingView>("posting")?.rows ?? []
     const ids = keys.flatMap((key) => rows.filter((r) => r.key === key).flatMap((r) => r.actions.map((a) => `post-${key}-${a}`)))
-    const first = ids.find((id) => placed.has(focusId(id))) ?? (placed.has(focusId("post-go")) ? "post-go" : null)
-    if (first) focus(f, first)
-  }, 120) // (after the dialog has handed the keyboard back, and the rows have drawn their new buttons)
+    const first = ids.find((id) => placed.has(focusId(id)))
+    if (first) return focus(f, first)
+    if (++tries < 20) return void setTimeout(look, 100)
+    if (placed.has(focusId("post-go"))) focus(f, "post-go")
+  }
+  setTimeout(look, 120) // (after the dialog has handed the keyboard back, and the rows have drawn their new buttons)
 }
 
 /** One of a few, all in one row: ● marks the one picked, and a press (or Tab to one, then Enter) picks another. In a
