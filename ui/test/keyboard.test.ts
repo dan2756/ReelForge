@@ -9,6 +9,7 @@ import { headless } from "../scripts/headless.ts"
 import { ROOT } from "../src/bridge.ts"
 import { placed } from "../src/kit/control.ts"
 import { closeAll, window, type Headless } from "./helpers.ts"
+import type { DashboardWindow } from "../src/dashboard/app.ts"
 
 afterEach(closeAll)
 
@@ -71,5 +72,23 @@ describe("a control the Python side gives the keyboard to", () => {
     } finally {
       await h.close()
     }
+  })
+})
+
+describe("a dialog that closes", () => {
+  test("gives the keyboard back to what had it, unless something outside it has taken it meanwhile", async () => {
+    const h = await window("overview", [140, 40])
+    const state = (h.root.current as DashboardWindow).state
+    await h.press("tab") // the keyboard on the header's first control
+    const before = h.app.focused()
+    await h.press("?") // the help
+    expect(h.text()).toContain("HOW REELFORGE WORKS")
+    await h.press("escape")
+    expect(h.app.focused()).toBe(before) // back where it was
+    await h.press("?")
+    h.app.frame.focused = "inbox/face" // something outside the dialog takes the keyboard (as a post's row's Cancel does)
+    state.set({ dialog: null })
+    await h.settle(200)
+    expect(h.app.focused()).toBe("inbox/face") // ... and keeps it
   })
 })

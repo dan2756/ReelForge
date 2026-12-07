@@ -93,10 +93,9 @@ export function areaChart(frame: Frame, rect: Rect, o: AreaOptions): number | nu
   }
   // where each video went up: a dotted amber line, and its ▼ over the plot
   const markCol = (x: number) => left + Math.min(pw - 1, Math.max(0, Math.floor((x / n) * pw)))
-  for (const m of o.marks ?? []) {
-    const c = markCol(m.x)
-    for (let y = top; y < top + height; y += 2) picture.dot(c, y, rgbOf(DASH.warn), 0.55)
-  }
+  // only the marks that get a name over the chart (markPlaces): a line with no ▼ and no name says nothing
+  const named = marks ? markPlaces((o.marks ?? []).map((m) => ({ c: markCol(m.x), label: m.label })), left, left + pw) : []
+  for (const m of named) for (let y = top; y < top + height; y += 2) picture.dot(m.c, y, rgbOf(DASH.warn), 0.55)
   // the pointer: a hairline down its bucket, and a light on each layer's edge there
   const { x: px, y: py } = frame.pointer
   let slot: number | null = null
@@ -129,9 +128,7 @@ export function areaChart(frame: Frame, rect: Rect, o: AreaOptions): number | nu
     free = at + cellLen(t) + 2
   }
   // the videos' marks, each name in as many whole words as fit (markPlaces, as on the Stats tab's charts)
-  if (marks)
-    for (const m of markPlaces((o.marks ?? []).map((m) => ({ c: markCol(m.x), label: m.label })), left, left + pw))
-      put(frame, m.at, rect.y, m.text, { fg: DASH.warn as Hex })
+  for (const m of named) put(frame, m.at, rect.y, m.text, { fg: DASH.warn as Hex })
   if (slot !== null) {
     for (let r = plotTop; r < plotTop + rows; r++) picture.mark(frame, slotX, r, "│", 0x6f6f8c)
     for (const e of edges) picture.mark(frame, slotX, Math.floor(e / 2), "●", WHITE)

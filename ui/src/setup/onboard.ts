@@ -203,6 +203,7 @@ export class Onboard {
   }
 
   private signedUp(key: string, handle: string | null) {
+    if (this.guide) this.guide.closed = true // (however it closed: Done, Back, Esc)
     this.guide = null
     if (key !== "gmail" && handle !== null) void this.change(`handle_${key}`, handle) // counts as typed: your answer
     const f = this.step?.fields?.find((x) => x.key === `handle_${key}`)
@@ -383,7 +384,8 @@ export class Onboard {
 class SignupGuide {
   private opened = "" // what opened, said under the button: a private window, for a second channel
   private problem = ""
-  /** It's no longer showing (Ctrl+Q put Leave without saving? in its place): an answer that comes now does nothing. */
+  /** It's no longer showing (Done, Back, Esc, or Ctrl+Q's Leave without saving? in its place): an answer that comes
+   * now does nothing. */
   closed = false
 
   constructor(
@@ -399,7 +401,8 @@ class SignupGuide {
     try {
       said = await bridge.call<string | null>("open_signup", this.guide.key)
     } catch (e) {
-      return bridge.failed(e) // nothing opened, so nothing here says it did
+      if (!this.closed) bridge.failed(e) // nothing opened, so nothing here says it did (and nothing once it's gone)
+      return
     }
     if (this.closed) return
     this.opened = said || "Opened in your browser. Come back here when you're done."
@@ -409,6 +412,7 @@ class SignupGuide {
   }
 
   private async done(typed = this.handle) {
+    if (this.closed) return
     if (!this.guide.account) return this.onDone(null)
     const res = await this.s.bridge.ask<{ handle?: string; error?: string }>("signup_handle", typed)
     if (!res || this.closed) return

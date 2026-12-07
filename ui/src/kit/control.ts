@@ -177,7 +177,7 @@ export function button(frame: Frame, id: string, x: number, y: number, label: st
     let col = x + 1
     chars.forEach((ch, i) => {
       const bg = ghost ? ground : along(fill, chars.length > 1 ? i / (chars.length - 1) : 0)
-      col = put(frame, col, y, ch, { fg: fg as `#${string}`, bg: bg as `#${string}`, bold: true, underline: focused && !o.disabled && ch !== " " })
+      col = put(frame, col, y, ch, { fg: fg as `#${string}`, bg: bg as `#${string}`, bold: true, underline: focused && ch !== " " })
     })
     put(frame, x + width - 1, y, ghost ? " " : "▌", { fg: fill[fill.length - 1] as `#${string}` })
   })

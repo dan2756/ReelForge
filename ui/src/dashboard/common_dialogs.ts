@@ -151,12 +151,14 @@ export function logDialog(frame: Frame, s: DashState, data: LogData, close: () =
   }
   const save = async () => {
     const v = typing.get(data) ?? now
+    const asked = s.dialog
     let error: string | null
     try {
       error = await s.bridge.call<string | null>("save_logged_stats", v.platform, v.followers, v.views)
     } catch (e) {
       return s.bridge.failed(e) // nothing was saved: the dialog stays, with what was typed
     }
+    if (s.dialog !== asked || s.closed) return // (closed meanwhile: the answer is about a dialog that's gone)
     if (error) change({ problem: error })
     else close()
   }
@@ -285,12 +287,14 @@ export function signupDialog(frame: Frame, s: DashState, data: SignupData, close
     s.set({})
   }
   const open = async () => {
+    const asked = s.dialog
     let said: string | null
     try {
       said = await s.bridge.call<string | null>("open_signup", data.key)
     } catch (e) {
       return s.bridge.failed(e) // nothing opened, so nothing here says it did
     }
+    if (s.dialog !== asked || s.closed) return // (closed meanwhile: the keyboard stays where it is now)
     change({ opened: said || "Opened in your browser. Come back here when you're done." })
     if (s.frame) s.frame.focused = data.account ? "su-handle/field" : "su-done/face"
   }

@@ -66,7 +66,9 @@ export function focusRow(s: DashState, keys: string[]) {
   const look = () => {
     const f = s.frame
     if (!f || s.dialog || s.closed) return // (another profile's window has taken this one's place meanwhile)
-    if (was !== null && f.focused !== was) return // (moved by you: it stays where you put it)
+    // moved by you: it stays where you put it (moved by tui, because the control that had it went from the row, it
+    // looks on: that's what it's waiting for)
+    if (was !== null && f.focused !== was && placed.has(was)) return
     was = f.focused
     const rows = s.bridge.view<PostingView>("posting")?.rows ?? []
     const ids = keys.flatMap((key) => rows.filter((r) => r.key === key).flatMap((r) => r.actions.map((a) => `post-${key}-${a}`)))

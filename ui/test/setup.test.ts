@@ -175,6 +175,35 @@ describe("onboarding", () => {
     expect(h.exits).toEqual([])
   })
 
+  test("a sign-up guide closed with Back while its answer is on its way does nothing with that answer", async () => {
+    const h = await setup("onboard", [140, 46], PREVIEW)
+    expect(await until(h, "1/8  You")).toBe(true)
+    for (let step = 2; step <= 5; step++) {
+      await h.click("Next", 1)
+      expect(await until(h, `${step}/8`)).toBe(true)
+    }
+    await h.click("No account? Sign up", 2) // TikTok's
+    expect(await until(h, "Make your TikTok account")).toBe(true)
+    // the answer about the handle typed in the guide is held back until the guide has gone
+    const ask = h.bridge.ask.bind(h.bridge)
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    h.bridge.ask = (async (method: string, ...args: unknown[]) => {
+      const answer = await ask(method, ...args)
+      if (method === "signup_handle") await held
+      return answer
+    }) as typeof h.bridge.ask
+    await h.press("tab")
+    await h.type("tiktok.com/@latecomer")
+    await h.press("enter") // Done: its answer is on its way...
+    await h.click("Back", 1) // ... and the guide is closed before it comes
+    expect(await until(h, /^(?![\s\S]*Make your TikTok account)/)).toBe(true)
+    release()
+    await h.settle(600)
+    expect(h.text()).not.toContain("@latecomer") // nothing written into the step after Back
+    expect(h.text()).toContain("5/8  Your accounts")
+  })
+
   test("a new profile's Your accounts: a Gmail for it first, and its sign-ups open in a private window", async () => {
     const h = await setup("onboard", [140, 46], { ...PREVIEW, new: true })
     expect(await until(h, "1/8  You")).toBe(true)

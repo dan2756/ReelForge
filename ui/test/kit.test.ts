@@ -5,7 +5,7 @@ import { describe, expect, test } from "bun:test"
 import { createTestApp, type Frame } from "tui"
 import { headerFit, tabWindow } from "../src/dashboard/app.ts"
 import { clip, put } from "../src/kit/clip.ts"
-import { control, segs } from "../src/kit/control.ts"
+import { button, control, segs } from "../src/kit/control.ts"
 import { textBox } from "../src/kit/fields.ts"
 import { stretched } from "../src/kit/lists.ts"
 import { wrapText } from "../src/kit/panel.ts"
@@ -111,6 +111,32 @@ describe("a text box half scrolled out of its view", () => {
     expect(pressed).toBe(1) // ... the click went to what's drawn there
     app.click(5, 3) // on a row in view
     expect(app.focused()).toBe("box/field")
+  })
+})
+
+describe("a button", () => {
+  test("that turns disabled while it has the keyboard keeps it (and shows it), and pressing it does nothing", () => {
+    let disabled = false
+    let pressed = 0
+    const app = createTestApp({
+      columns: 30,
+      rows: 2,
+      view: (frame) => {
+        clip.reset(frame.rect, "#000000")
+        picture.begin(30, 2)
+        button(frame, "first", 0, 0, "First", () => {})
+        button(frame, "post", 10, 0, "Post", () => (pressed += 1), { disabled })
+      },
+    })
+    app.press("tab") // (from the first control, which has it as the app starts)
+    expect(app.focused()).toBe("post/face")
+    disabled = true // (as Post… greys out the moment it's pressed)
+    app.frame.redraw()
+    app.settle()
+    expect(app.focused()).toBe("post/face") // not dropped to the first control
+    expect(app.cell(13, 0).underline).toBe(true) // where the keyboard is still shows
+    app.press("enter")
+    expect(pressed).toBe(0)
   })
 })
 
