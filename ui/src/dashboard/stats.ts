@@ -6,19 +6,19 @@
 // and what it gained bucket by bucket. A window too short for the three charts scrolls.
 
 import type { Frame, Rect } from "tui"
-import { pointsChart } from "../kit/area"
-import { put } from "../kit/clip"
-import { button, segs } from "../kit/control"
-import { progress } from "../kit/motion"
-import { panel, reading, scroller } from "../kit/panel"
-import { PANEL, picture } from "../kit/pixels"
-import { clockLabels, MARK, type Slot } from "../lib/chart"
-import { fit } from "../lib/fit"
-import { cellLen, segsLen, type Parts, type Segs } from "../lib/styled"
-import { DASH, rgbOf } from "../theme"
-import type { DashState } from "./state"
-import type { TotalsMetric, TotalsRow, TotalsToggle, TotalsView } from "./types"
-import { emptyChart, heading } from "./videos"
+import { pointsChart } from "../kit/area.ts"
+import { put } from "../kit/clip.ts"
+import { button, segs } from "../kit/control.ts"
+import { progress } from "../kit/motion.ts"
+import { panel, reading, scroller } from "../kit/panel.ts"
+import { PANEL, picture } from "../kit/pixels.ts"
+import { clockLabels, MARK, type Slot } from "../lib/chart.ts"
+import { fit } from "../lib/fit.ts"
+import { cellLen, segsLen, type Parts, type Segs } from "../lib/styled.ts"
+import { DASH, rgbOf } from "../theme.ts"
+import type { DashState } from "./state.ts"
+import type { TotalsMetric, TotalsRow, TotalsToggle, TotalsView } from "./types.ts"
+import { emptyChart, heading } from "./videos.ts"
 
 type Hex = `#${string}`
 

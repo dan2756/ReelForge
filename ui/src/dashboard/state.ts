@@ -2,10 +2,10 @@
 // which one and which dialog are showing, the rows highlighted in each table, and what clicking a chip does.
 
 import type { Frame } from "tui"
-import type { Bridge } from "../bridge"
-import { focus as giveFocus } from "../kit/control"
-import type { Action } from "../lib/styled"
-import type { ExtensionView, Init, PostInfo, PostingRow, ProfilesMenu, YouTubeApiInfo } from "./types"
+import type { Bridge } from "../bridge.ts"
+import { focus as giveFocus } from "../kit/control.ts"
+import type { Action } from "../lib/styled.ts"
+import type { ExtensionView, Init, PostInfo, PostingRow, ProfilesMenu, YouTubeApiInfo } from "./types.ts"
 
 /** Rows above a tab's own: the header and the row under it. */
 export const TOP_ROWS = 2
@@ -42,22 +42,22 @@ export const TAB_NAMES: Record<Tab, string> = {
 export type Dialog =
   | { kind: "help" }
   | { kind: "log"; data: LogData }
-  | { kind: "remove"; data: { path: string; note: import("../lib/styled").Segs; bin: string } }
+  | { kind: "remove"; data: { path: string; note: import("../lib/styled.ts").Segs; bin: string } }
   | { kind: "episode"; data: EpisodeData }
   | { kind: "signup"; data: SignupData }
-  | { kind: "disconnect"; data: { key: string; title: string; note: import("../lib/styled").Segs; logged_in?: boolean } }
-  | { kind: "logout"; data: { key: string; title: string; note: import("../lib/styled").Segs; button: string } }
-  | { kind: "handle_change"; data: { key: string; title: string; note: import("../lib/styled").Segs; forget: string; keep: string } }
+  | { kind: "disconnect"; data: { key: string; title: string; note: import("../lib/styled.ts").Segs; logged_in?: boolean } }
+  | { kind: "logout"; data: { key: string; title: string; note: import("../lib/styled.ts").Segs; button: string } }
+  | { kind: "handle_change"; data: { key: string; title: string; note: import("../lib/styled.ts").Segs; forget: string; keep: string } }
   | { kind: "post"; data: PostData }
   | { kind: "extension"; from?: "post" } // from: Post was pressed with no extension set up, so by hand is offered too
   | { kind: "youtube_api"; connect?: boolean } // the connection to YouTube's own API. connect: and connect now
   | { kind: "api_post"; data: ApiPostData }
   | { kind: "profiles"; data: ProfilesMenu }
-  | { kind: "delete_profile"; data: import("./profiles").DeleteProfileData }
-  | { kind: "discard_profile"; data: import("./settings").DeletedProfile & { bin: string } }
-  | { kind: "factory_reset"; data: import("./settings").ResetData }
-  | { kind: "uninstall"; data: import("./settings").UninstallData }
-  | { kind: "move_folder"; data: import("./settings").MoveData }
+  | { kind: "delete_profile"; data: import("./profiles.ts").DeleteProfileData }
+  | { kind: "discard_profile"; data: import("./settings.ts").DeletedProfile & { bin: string } }
+  | { kind: "factory_reset"; data: import("./settings.ts").ResetData }
+  | { kind: "uninstall"; data: import("./settings.ts").UninstallData }
+  | { kind: "move_folder"; data: import("./settings.ts").MoveData }
 
 /** Moving between profiles (one for each channel), which the window does round this one (ui/src/root.tsx): show
  * another profile (its own Python side starts, on this tab), or onboarding in the window, for a new profile or for
@@ -104,8 +104,8 @@ export interface LogData {
 
 export interface EpisodeData {
   key: string
-  note: import("../lib/styled").Segs
-  options: import("../kit/lists").Option[]
+  note: import("../lib/styled.ts").Segs
+  options: import("../kit/lists.ts").Option[]
   current: string | null
 }
 

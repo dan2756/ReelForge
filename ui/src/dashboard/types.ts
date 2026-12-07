@@ -1,9 +1,9 @@
 // What the Python side (dashboard/service.py) sends the window: the start-up facts, then one view per piece of the
 // window, each sent again whenever it changes.
 
-import type { Mark, Series, Slot } from "../lib/chart"
-import type { Option, TableData } from "../kit/lists"
-import type { Parts, Segs } from "../lib/styled"
+import type { Mark, Series, Slot } from "../lib/chart.ts"
+import type { Option, TableData } from "../kit/lists.ts"
+import type { Parts, Segs } from "../lib/styled.ts"
 
 export interface PlatformInfo {
   key: string

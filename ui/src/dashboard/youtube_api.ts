@@ -10,16 +10,16 @@
 // file, so every window connects before it can post.
 
 import type { Frame } from "tui"
-import { put } from "../kit/clip"
-import { button, buttonWidth, focus, focusId, placed, segs } from "../kit/control"
-import { textField } from "../kit/fields"
-import { dialogButtons, modal, modalRoom, scroller, toasts } from "../kit/panel"
-import { fit } from "../lib/fit"
-import { cellLen, type Action, type Parts, type Seg, type Segs } from "../lib/styled"
-import { DASH } from "../theme"
-import { dialogRoom, dialogState, gap, stack, wrapped, type Block } from "./posting"
-import type { ApiPostData, DashState } from "./state"
-import type { PostingRow, PostingView, YouTubeApiView } from "./types"
+import { put } from "../kit/clip.ts"
+import { button, buttonWidth, focus, focusId, placed, segs } from "../kit/control.ts"
+import { textField } from "../kit/fields.ts"
+import { dialogButtons, modal, modalRoom, scroller, toasts } from "../kit/panel.ts"
+import { fit } from "../lib/fit.ts"
+import { cellLen, type Action, type Parts, type Seg, type Segs } from "../lib/styled.ts"
+import { DASH } from "../theme.ts"
+import { dialogRoom, dialogState, gap, stack, wrapped, type Block } from "./posting.ts"
+import type { ApiPostData, DashState } from "./state.ts"
+import type { PostingRow, PostingView, YouTubeApiView } from "./types.ts"
 
 type Hex = `#${string}`
 

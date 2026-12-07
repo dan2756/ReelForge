@@ -3,10 +3,10 @@
 // cursor in view), drawn on the window's own field colour.
 
 import { Input, Textarea, type Frame, type Key, type Rect } from "tui"
-import { cellLen } from "../lib/styled"
-import { DASH, mix } from "../theme"
-import { clip, fillRect, grounded, put } from "./clip"
-import { control, isPress, placed } from "./control"
+import { cellLen } from "../lib/styled.ts"
+import { DASH, mix } from "../theme.ts"
+import { clip, fillRect, grounded, put } from "./clip.ts"
+import { control, isPress, placed } from "./control.ts"
 
 type Hex = `#${string}`
 

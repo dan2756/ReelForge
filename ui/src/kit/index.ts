@@ -1,9 +1,9 @@
 // The pieces the window is drawn with (see each file).
 
-export * from "./clip"
-export * from "./control"
-export * from "./fields"
-export * from "./lists"
-export * from "./motion"
-export * from "./panel"
-export * from "./pixels"
+export * from "./clip.ts"
+export * from "./control.ts"
+export * from "./fields.ts"
+export * from "./lists.ts"
+export * from "./motion.ts"
+export * from "./panel.ts"
+export * from "./pixels.ts"

@@ -8,14 +8,14 @@
 // dashboard/faq.py writes the FAQ, and dashboard/tabs.py keeps the tab order.
 
 import type { Frame, Key, Rect } from "tui"
-import { clip, fillRect, put } from "../kit/clip"
-import { button, buttonWidth, control, focusId, hovered, isPress, segs } from "../kit/control"
-import { textField, toggle } from "../kit/fields"
-import { markdownLines, wrapSegs, wrapStyled } from "../kit/markdown"
-import { dialogButtons, heading, modal, modalRoom, panel, reading, scroller, scrollTo } from "../kit/panel"
-import { cellLen, type Segs } from "../lib/styled"
-import { DASH, mix } from "../theme"
-import { PUBLISH_KEY, TAB_NAMES, type DashState, type Tab } from "./state"
+import { clip, fillRect, put } from "../kit/clip.ts"
+import { button, buttonWidth, control, focusId, hovered, isPress, segs } from "../kit/control.ts"
+import { textField, toggle } from "../kit/fields.ts"
+import { markdownLines, wrapSegs, wrapStyled } from "../kit/markdown.ts"
+import { dialogButtons, heading, modal, modalRoom, panel, reading, scroller, scrollTo } from "../kit/panel.ts"
+import { cellLen, type Segs } from "../lib/styled.ts"
+import { DASH, mix } from "../theme.ts"
+import { PUBLISH_KEY, TAB_NAMES, type DashState, type Tab } from "./state.ts"
 
 type Hex = `#${string}`
 

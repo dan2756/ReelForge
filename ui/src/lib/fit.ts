@@ -1,7 +1,7 @@
 // Titles and lines made of parts, each with an importance: 0 always shows, higher numbers go first when there isn't
 // room for all of them (a chart's title on a narrow chart, a best-time line, the Videos tab's hint).
 
-import { segsLen, truncate, type Parts, type Segs } from "./styled"
+import { segsLen, truncate, type Parts, type Segs } from "./styled.ts"
 
 /** As fit, for a place that can grow downwards (the Videos tab's line of chips): when even the parts that always show
  * don't fit one row, they go on under themselves, whole part by whole part, instead of the last of them being left

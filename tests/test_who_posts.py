@@ -107,7 +107,7 @@ class ThePages(unittest.TestCase):
     def test_the_extensions_guide_calls_the_windows_buttons_what_the_window_calls_them(self):
         guide = flat((KIT / "docs" / "EXTENSION.md").read_text(encoding="utf-8"))
         window = "".join((KIT / "ui" / "src" / "dashboard" / name).read_text(encoding="utf-8")
-                         for name in ("Posting.tsx", "Publish.tsx")) + " ".join(posting_tab.LABELS.values())
+                         for name in ("posting.ts", "publish.ts", "accounts.ts")) + " ".join(posting_tab.LABELS.values())
         for label in ("Post…", "Start", "BY HAND", "Set it up", "Set up…", "Connect a browser",
                       "Connect another browser", "Browsers…", "Show the extension folder", "Disconnect",
                       "Stop before the Post button", "Try again", "Cancel", "It's posted", "It didn't post", "Open",

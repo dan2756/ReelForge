@@ -621,7 +621,30 @@ def _copy_tree(src: Path, root: Path, progress: Progress) -> list[str]:
             "Close other ReelForge windows, then update again to finish." + "".join(f" {n}" for n in notes),
             partial=partial)
     _drop(part_way)
+    _drop_old_code(src, root)
     return notes
+
+
+# The window's own code: nothing in these folders is the person's, and a file a new version no longer has must go
+# (Bun would load an old ui/src/root.tsx left beside the new root.ts).
+CODE = ("ui/src/", "ui/scripts/", "ui/test/")
+
+
+def _drop_old_code(src: Path, root: Path) -> None:
+    """Remove the files (and then the empty folders) in the window's code folders that the new version doesn't
+    have. One that can't be removed stays: the window names its files exactly, so it is never loaded."""
+    for folder in CODE:
+        here = root / folder
+        if not here.is_dir():
+            continue
+        for path in sorted(here.rglob("*"), key=lambda p: len(p.parts), reverse=True):
+            rel = path.relative_to(root).as_posix()
+            if (src / rel).exists():
+                continue
+            try:
+                path.unlink() if path.is_file() else path.rmdir()
+            except OSError:
+                pass
 
 
 def _keep_notes(root: Path, notes: list[str]) -> None:

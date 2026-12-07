@@ -3,10 +3,10 @@
 
 import { setDefaultTimeout } from "bun:test"
 import { join } from "node:path"
-import { headless, type Headless } from "../scripts/headless"
-import { ROOT } from "../src/bridge"
-import { TAB_NAMES } from "../src/dashboard/state"
-import { toasts } from "../src/kit/panel"
+import { headless, type Headless } from "../scripts/headless.ts"
+import { ROOT } from "../src/bridge.ts"
+import { TAB_NAMES } from "../src/dashboard/state.ts"
+import { toasts } from "../src/kit/panel.ts"
 
 export const PRELOAD = { REELFORGE_BRIDGE_PRELOAD: join(ROOT, "scripts", "shots_preload.py") }
 setDefaultTimeout(40_000) // each test starts a real window (2.5 s to draw it) before its clicks and keys

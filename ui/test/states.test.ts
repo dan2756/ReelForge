@@ -8,11 +8,11 @@ import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
 import { createTestApp } from "tui"
-import { headless, type Headless } from "../scripts/headless"
-import { Bridge, ROOT } from "../src/bridge"
-import type { Init } from "../src/dashboard/types"
-import { READING, toasts } from "../src/kit/panel"
-import { Root, Sides } from "../src/root"
+import { headless, type Headless } from "../scripts/headless.ts"
+import { Bridge, ROOT } from "../src/bridge.ts"
+import type { Init } from "../src/dashboard/types.ts"
+import { READING, toasts } from "../src/kit/panel.ts"
+import { Root, Sides } from "../src/root.ts"
 
 const LATE = READING.lateMs
 let open: Headless | null = null

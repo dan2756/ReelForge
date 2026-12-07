@@ -8,11 +8,11 @@ import { afterEach, describe, expect, test } from "bun:test"
 import { mkdtempSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { headless, type Headless } from "../scripts/headless"
-import { ROOT } from "../src/bridge"
-import { toasts } from "../src/kit/panel"
-import { setup, until, window, closeAll } from "./helpers"
-import { ownData } from "./scratch"
+import { headless, type Headless } from "../scripts/headless.ts"
+import { ROOT } from "../src/bridge.ts"
+import { toasts } from "../src/kit/panel.ts"
+import { setup, until, window, closeAll } from "./helpers.ts"
+import { ownData } from "./scratch.ts"
 
 afterEach(closeAll)
 

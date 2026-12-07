@@ -5,12 +5,12 @@
 
 import { afterEach, describe, expect, test } from "bun:test"
 import { createTestApp, type Frame } from "tui"
-import { clip } from "../src/kit/clip"
-import { ANIMATIONS, MASCOT, MASCOT_BODY, mascot, mascotAt, POSE, type MascotOptions } from "../src/kit/mascot"
-import { picture } from "../src/kit/pixels"
-import type { SetupInit } from "../src/setup/app"
-import { frameLayout } from "../src/setup/frame"
-import { setup, until, type Headless, closeAll } from "./helpers"
+import { clip } from "../src/kit/clip.ts"
+import { ANIMATIONS, MASCOT, MASCOT_BODY, mascot, mascotAt, POSE, type MascotOptions } from "../src/kit/mascot.ts"
+import { picture } from "../src/kit/pixels.ts"
+import type { SetupInit } from "../src/setup/app.ts"
+import { frameLayout } from "../src/setup/frame.ts"
+import { setup, until, type Headless, closeAll } from "./helpers.ts"
 
 afterEach(closeAll)
 

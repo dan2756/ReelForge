@@ -3,12 +3,12 @@
 // dimmed behind it; pop-ups stack at the top right and go by themselves.
 
 import { definePrimitive, type Frame, type PrimitiveContext, type Key, type Rect, type RootProps } from "tui"
-import { cellLen, wrappedRows, type Segs } from "../lib/styled"
-import { DASH, PICKED, hex, mix, rgbOf } from "../theme"
-import { clip, fillRect, put } from "./clip"
-import { button, control, isPress, placed, segs } from "./control"
-import { picture, shown } from "./pixels"
-import { tween } from "./motion"
+import { cellLen, wrappedRows, type Segs } from "../lib/styled.ts"
+import { DASH, PICKED, hex, mix, rgbOf } from "../theme.ts"
+import { clip, fillRect, put } from "./clip.ts"
+import { button, control, isPress, placed, segs } from "./control.ts"
+import { picture, shown } from "./pixels.ts"
+import { tween } from "./motion.ts"
 
 type Hex = `#${string}`
 
@@ -186,7 +186,7 @@ export function modal(frame: Frame, id: string, o: ModalOptions, body: (inner: R
 }
 
 /** The buttons along a dialog's foot, from the left; returns the column after them. */
-export function dialogButtons(frame: Frame, x: number, y: number, list: { id: string; label: string; onPress: () => void; variant?: import("./control").Variant; disabled?: boolean }[]): number {
+export function dialogButtons(frame: Frame, x: number, y: number, list: { id: string; label: string; onPress: () => void; variant?: import("./control.ts").Variant; disabled?: boolean }[]): number {
   let col = x
   for (const b of list) col = button(frame, b.id, col, y, b.label, b.onPress, { variant: b.variant, disabled: b.disabled }) + 2
   return col

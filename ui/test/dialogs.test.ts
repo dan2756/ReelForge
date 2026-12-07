@@ -4,8 +4,8 @@
 // rows tall the list gives way, not the words above it). The Accounts tab's dialogs are in accounts.test.ts.
 
 import { afterEach, describe, expect, test } from "bun:test"
-import { focused, until, window, type Headless, closeAll } from "./helpers"
-import { ownData } from "./scratch"
+import { focused, until, window, type Headless, closeAll } from "./helpers.ts"
+import { ownData } from "./scratch.ts"
 
 afterEach(closeAll)
 

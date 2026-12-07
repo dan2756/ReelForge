@@ -3,11 +3,11 @@
 // the table, and Fix episode's dialog.
 
 import { afterEach, describe, expect, test } from "bun:test"
-import { fit, fitRows } from "../src/lib/fit"
-import { plain, type Parts } from "../src/lib/styled"
-import { clipped } from "../src/dashboard/videos"
-import { toasts } from "../src/kit/panel"
-import { activeTab, focused, until, window, type Headless, closeAll } from "./helpers"
+import { fit, fitRows } from "../src/lib/fit.ts"
+import { plain, type Parts } from "../src/lib/styled.ts"
+import { clipped } from "../src/dashboard/videos.ts"
+import { toasts } from "../src/kit/panel.ts"
+import { activeTab, focused, until, window, type Headless, closeAll } from "./helpers.ts"
 
 afterEach(closeAll)
 

@@ -3,9 +3,9 @@
 // drawn the same way: by a function told whether the control has the keyboard and whether the pointer is over it.
 
 import { definePrimitive, type Color, type Frame, type PrimitiveContext, type Key, type Rect, type RootProps } from "tui"
-import { cellLen, parseStyle, type Action, type Seg, type Segs } from "../lib/styled"
-import { DASH, along, mix } from "../theme"
-import { clip, put } from "./clip"
+import { cellLen, parseStyle, type Action, type Seg, type Segs } from "../lib/styled.ts"
+import { DASH, along, mix } from "../theme.ts"
+import { clip, put } from "./clip.ts"
 
 interface ControlProps extends RootProps {
   keys?: (key: Key) => boolean

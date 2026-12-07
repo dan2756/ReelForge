@@ -3,16 +3,16 @@
 // room, the mascot: he winks when a new version is out, hammers while it installs and hops once it's in.
 
 import type { Frame, Rect } from "tui"
-import { button, segs } from "../kit/control"
-import { markdownLines } from "../kit/markdown"
-import { MASCOT, mascot, redrawIn, type MascotOptions } from "../kit/mascot"
-import { heading, panel, reading, scroller } from "../kit/panel"
-import { picture } from "../kit/pixels"
-import { wrapped, wrappedRows } from "../kit/prose"
-import type { Segs } from "../lib/styled"
-import { DASH, along, mix, rgbOf } from "../theme"
-import type { DashState } from "./state"
-import type { UpdateStep, UpdateView } from "./types"
+import { button, segs } from "../kit/control.ts"
+import { markdownLines } from "../kit/markdown.ts"
+import { MASCOT, mascot, redrawIn, type MascotOptions } from "../kit/mascot.ts"
+import { heading, panel, reading, scroller } from "../kit/panel.ts"
+import { picture } from "../kit/pixels.ts"
+import { wrapped, wrappedRows } from "../kit/prose.ts"
+import type { Segs } from "../lib/styled.ts"
+import { DASH, along, mix, rgbOf } from "../theme.ts"
+import type { DashState } from "./state.ts"
+import type { UpdateStep, UpdateView } from "./types.ts"
 
 /** The panels keep this many columns beside the mascot, or he isn't shown. */
 const BESIDE = 70

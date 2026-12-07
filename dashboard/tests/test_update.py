@@ -97,6 +97,28 @@ class InstallTest(unittest.TestCase):
             self.assertEqual((self.root / rel).read_text(encoding="utf-8"), text, rel)
         self.assertEqual(launcher.stat().st_mtime_ns, before)  # unchanged files aren't rewritten
 
+    def test_an_update_takes_away_the_window_code_the_new_version_dropped(self):
+        """The window moved from OpenTUI's .tsx files to tui's .ts files. An update that only copied files in left
+        ui/src/root.tsx beside the new root.ts, and Bun loaded the old one: the window broke after the restart."""
+        old = {"studio/__init__.py": 'KIT_VERSION = "1.0.0"\n', "ui/src/root.tsx": "old", "ui/src/ui/Button.tsx": "old",
+               "ui/test/old.test.tsx": "old", "ui/src/main.ts": "old", "dashboard/notes.txt": "kept"}
+        for rel, text in old.items():
+            (self.root / rel).parent.mkdir(parents=True, exist_ok=True)
+            (self.root / rel).write_text(text, encoding="utf-8")
+        archive = self.dir / "ReelForge-1.1.0-Windows.zip"
+        with zipfile.ZipFile(archive, "w") as z:
+            for rel, text in {"studio/__init__.py": 'KIT_VERSION = "1.1.0"\n', "ui/src/root.ts": "new",
+                              "ui/src/main.ts": "new"}.items():
+                z.writestr(f"ReelForge-1.1.0/{rel}", text)
+        work = self.dir / "work"
+        work.mkdir()
+        update._copy_release(archive, self.root, work, lambda *a: None)
+        for gone in ("ui/src/root.tsx", "ui/src/ui/Button.tsx", "ui/src/ui", "ui/test/old.test.tsx"):
+            self.assertFalse((self.root / gone).exists(), gone)
+        self.assertEqual((self.root / "ui/src/main.ts").read_text(encoding="utf-8"), "new")
+        self.assertTrue((self.root / "ui/src/root.ts").exists())
+        self.assertEqual((self.root / "dashboard/notes.txt").read_text(encoding="utf-8"), "kept")  # not the window's code
+
     def test_an_update_keeps_the_sounds_you_added_to_the_list(self):
         """assets/sfx/manifest.json is the kit's list, and docs/SOUND.md has you add an entry there for every sound
         you bring. An update that put the kit's list over it took those entries away, and the next mix stopped on

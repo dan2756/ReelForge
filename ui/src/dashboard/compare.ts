@@ -5,19 +5,19 @@
 // width.
 
 import type { Frame, Rect } from "tui"
-import { put } from "../kit/clip"
-import { segs } from "../kit/control"
-import { optionList, table, type Option } from "../kit/lists"
-import { progress } from "../kit/motion"
-import { heading as title, panel, reading, scroller, wrapText } from "../kit/panel"
-import { PANEL, picture, TRACK } from "../kit/pixels"
-import { fit, whole } from "../lib/fit"
-import { segsLen, type Segs } from "../lib/styled"
-import { DASH, rgbOf } from "../theme"
-import type { DashState } from "./state"
-import { hoursTitle } from "./titles"
-import type { CompareChart, CompareView } from "./types"
-import { clipped, emptyChart, heading, hoursChart } from "./videos"
+import { put } from "../kit/clip.ts"
+import { segs } from "../kit/control.ts"
+import { optionList, table, type Option } from "../kit/lists.ts"
+import { progress } from "../kit/motion.ts"
+import { heading as title, panel, reading, scroller, wrapText } from "../kit/panel.ts"
+import { PANEL, picture, TRACK } from "../kit/pixels.ts"
+import { fit, whole } from "../lib/fit.ts"
+import { segsLen, type Segs } from "../lib/styled.ts"
+import { DASH, rgbOf } from "../theme.ts"
+import type { DashState } from "./state.ts"
+import { hoursTitle } from "./titles.ts"
+import type { CompareChart, CompareView } from "./types.ts"
+import { clipped, emptyChart, heading, hoursChart } from "./videos.ts"
 
 type Hex = `#${string}`
 

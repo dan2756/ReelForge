@@ -5,15 +5,15 @@
 // it in this window: ui/src/root.ts starts the Python side again on it.
 
 import { definePrimitive, type Frame, type Key, type PrimitiveContext, type Rect, type RootProps } from "tui"
-import { clip, fillRect, put } from "../kit/clip"
-import { control, focusId, isPress, placed, segs } from "../kit/control"
-import { wrapSegs } from "../kit/markdown"
-import { dialogButtons, dim } from "../kit/panel"
-import { cellLen, type Segs } from "../lib/styled"
-import { DASH, mix } from "../theme"
-import { ask, closing, CONFIRM_ROWS, confirmBox, firstFocus, typedIn, typedMatches } from "./settings"
-import type { DashState } from "./state"
-import type { ProfileRow, ProfilesMenu } from "./types"
+import { clip, fillRect, put } from "../kit/clip.ts"
+import { control, focusId, isPress, placed, segs } from "../kit/control.ts"
+import { wrapSegs } from "../kit/markdown.ts"
+import { dialogButtons, dim } from "../kit/panel.ts"
+import { cellLen, type Segs } from "../lib/styled.ts"
+import { DASH, mix } from "../theme.ts"
+import { ask, closing, CONFIRM_ROWS, confirmBox, firstFocus, typedIn, typedMatches } from "./settings.ts"
+import type { DashState } from "./state.ts"
+import type { ProfileRow, ProfilesMenu } from "./types.ts"
 
 type Hex = `#${string}`
 

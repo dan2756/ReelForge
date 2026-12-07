@@ -87,7 +87,7 @@ class DashboardCalls(unittest.TestCase):
                 self.assertTrue(answered(self.w.svc, name), f"{name} (called in {', '.join(where)}) isn't answered")
 
     def test_every_chip_and_chart_key_is_answered(self):
-        own = set(OWN.findall((UI / "dashboard" / "state.tsx").read_text(encoding="utf-8")))
+        own = set(OWN.findall((UI / "dashboard" / "state.ts").read_text(encoding="utf-8")))
         found: set[str] = set()
         for _, data in self.w.loop.events:
             actions(data, found)

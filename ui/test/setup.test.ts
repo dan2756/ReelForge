@@ -8,8 +8,8 @@ import { afterEach, describe, expect, test } from "bun:test"
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { ROOT } from "../src/bridge"
-import { focused, setup, until, type Headless, closeAll } from "./helpers"
+import { ROOT } from "../src/bridge.ts"
+import { focused, setup, until, type Headless, closeAll } from "./helpers.ts"
 
 afterEach(closeAll)
 

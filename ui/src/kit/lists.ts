@@ -4,10 +4,10 @@
 // and Right, and press Enter.
 
 import type { Frame, Key, Rect } from "tui"
-import { pad, segsLen, type Segs } from "../lib/styled"
-import { DASH, mix } from "../theme"
-import { clip, fillRect, put } from "./clip"
-import { control, isPress, segs } from "./control"
+import { pad, segsLen, type Segs } from "../lib/styled.ts"
+import { DASH, mix } from "../theme.ts"
+import { clip, fillRect, put } from "./clip.ts"
+import { control, isPress, segs } from "./control.ts"
 
 type Hex = `#${string}`
 

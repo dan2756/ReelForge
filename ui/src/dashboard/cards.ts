@@ -1,9 +1,9 @@
 // The Overview's cards: followers, views and likes, each with its 24-hour change, made to fit the card's width
 // without cutting anything off.
 
-import { fmtNum, shortNum } from "../lib/format"
-import { DASH } from "../theme"
-import { cellLen, segsLen, type Segs } from "../lib/styled"
+import { fmtNum, shortNum } from "../lib/format.ts"
+import { DASH } from "../theme.ts"
+import { cellLen, segsLen, type Segs } from "../lib/styled.ts"
 
 export const CARD_LABELS = ["followers", "views", "likes"] as const
 const MUTED = DASH.muted

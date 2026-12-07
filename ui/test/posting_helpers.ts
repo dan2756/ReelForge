@@ -7,11 +7,11 @@ import { Database } from "bun:sqlite"
 import { existsSync, mkdtempSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { headless, type Headless } from "../scripts/headless"
-import { ROOT } from "../src/bridge"
-import type { PostingView } from "../src/dashboard/types"
-import { scrollTo, toasts } from "../src/kit/panel"
-import { DASH } from "../src/theme"
+import { headless, type Headless } from "../scripts/headless.ts"
+import { ROOT } from "../src/bridge.ts"
+import type { PostingView } from "../src/dashboard/types.ts"
+import { scrollTo, toasts } from "../src/kit/panel.ts"
+import { DASH } from "../src/theme.ts"
 
 let open: Headless[] = []
 /** The scratch folder of the window opened last (its channel, opened.txt and copied.txt). */

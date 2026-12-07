@@ -4,13 +4,13 @@
 // (pointsChart) is the same for series given as points along an x axis: views since a video went up, a running total.
 
 import type { Frame, Rect } from "tui"
-import { fmtTick, internals as chartInternals, niceRange } from "../lib/chart"
-import { interp } from "../lib/format"
-import { cellLen, type Segs } from "../lib/styled"
-import { DASH, rgbOf } from "../theme"
-import { clip, fillRect, put } from "./clip"
-import { segs } from "./control"
-import { mixRgb, picture, PANEL, WHITE } from "./pixels"
+import { fmtTick, internals as chartInternals, niceRange } from "../lib/chart.ts"
+import { interp } from "../lib/format.ts"
+import { cellLen, type Segs } from "../lib/styled.ts"
+import { DASH, rgbOf } from "../theme.ts"
+import { clip, fillRect, put } from "./clip.ts"
+import { segs } from "./control.ts"
+import { mixRgb, picture, PANEL, WHITE } from "./pixels.ts"
 
 type Hex = `#${string}`
 

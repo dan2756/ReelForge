@@ -7,9 +7,9 @@
 // height lands within 1/8 of a row. Lines use thin box-drawing strokes; running totals can be drawn as a filled area
 // with a smooth top edge instead. The x axis is in "slots" (buckets of time, or hours since posting).
 
-import { DASH, MARK as MARK_COLOUR, mix } from "../theme"
-import { interp } from "./format"
-import { charWidth } from "./styled"
+import { DASH, MARK as MARK_COLOUR, mix } from "../theme.ts"
+import { interp } from "./format.ts"
+import { charWidth } from "./styled.ts"
 
 export const BACKGROUND = DASH.surface // charts sit on a panel
 export const AXIS = DASH.border

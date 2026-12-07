@@ -1,7 +1,7 @@
 // First-time setup's "Which AI will make your videos?": tick Claude Code, Codex or both, like the platforms.
 
 import { afterEach, expect, test } from "bun:test"
-import { setup, until, closeAll } from "./helpers"
+import { setup, until, closeAll } from "./helpers.ts"
 
 afterEach(closeAll)
 

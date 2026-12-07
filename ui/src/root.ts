@@ -4,14 +4,14 @@
 // one, then lets the old one go, and a stats read the old one has under way finishes by itself, into its own profile.
 
 import type { Frame, Key } from "tui"
-import { Bridge } from "./bridge"
-import { beginFrame, DashboardWindow } from "./dashboard/app"
-import type { Nav } from "./dashboard/state"
-import type { Init } from "./dashboard/types"
-import { control } from "./kit/control"
-import { toasts } from "./kit/panel"
-import type { Exit, Screen } from "./screen"
-import { SetupApp, type SetupInit } from "./setup/app"
+import { Bridge } from "./bridge.ts"
+import { beginFrame, DashboardWindow } from "./dashboard/app.ts"
+import type { Nav } from "./dashboard/state.ts"
+import type { Init } from "./dashboard/types.ts"
+import { control } from "./kit/control.ts"
+import { toasts } from "./kit/panel.ts"
+import type { Exit, Screen } from "./screen.ts"
+import { SetupApp, type SetupInit } from "./setup/app.ts"
 
 /** The Python sides the window has started: the one it shows, and earlier ones still finishing a read. */
 export class Sides {

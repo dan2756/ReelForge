@@ -4,7 +4,7 @@
 // top: the words take the panel's colour as their ground, so they sit on it seamlessly.
 
 import { setCell, type Frame, type Rect } from "tui"
-import { clip } from "./clip"
+import { clip } from "./clip.ts"
 
 const UPPER = 0x2580
 // A pixel with this bit is part of a gradient: it's dithered between the 32 levels a channel has.

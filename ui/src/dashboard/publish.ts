@@ -6,18 +6,18 @@
 // exact text each platform gets, and the uploads so far. Under the list, the best time to post on each platform.
 
 import type { Frame, Rect } from "tui"
-import { clip, fillRect, put } from "../kit/clip"
-import { button, buttonWidth, segs } from "../kit/control"
-import { textField } from "../kit/fields"
-import { optionList, table } from "../kit/lists"
-import { mascot, mascotSize } from "../kit/mascot"
-import { panel, reading, scroller, wrapText } from "../kit/panel"
-import { fit } from "../lib/fit"
-import { cellLen, type Parts, type Segs } from "../lib/styled"
-import { DASH, mix } from "../theme"
-import { bright, flow, gap, postBlock, stack, wrapSegs, type Block } from "./posting"
-import type { DashState } from "./state"
-import type { FilesView, PlatformInfo, PreviewView, TableView } from "./types"
+import { clip, fillRect, put } from "../kit/clip.ts"
+import { button, buttonWidth, segs } from "../kit/control.ts"
+import { textField } from "../kit/fields.ts"
+import { optionList, table } from "../kit/lists.ts"
+import { mascot, mascotSize } from "../kit/mascot.ts"
+import { panel, reading, scroller, wrapText } from "../kit/panel.ts"
+import { fit } from "../lib/fit.ts"
+import { cellLen, type Parts, type Segs } from "../lib/styled.ts"
+import { DASH, mix } from "../theme.ts"
+import { bright, flow, gap, postBlock, stack, wrapSegs, type Block } from "./posting.ts"
+import type { DashState } from "./state.ts"
+import type { FilesView, PlatformInfo, PreviewView, TableView } from "./types.ts"
 
 type Hex = `#${string}`
 

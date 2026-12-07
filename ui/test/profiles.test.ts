@@ -8,10 +8,10 @@ import { afterEach, describe, expect, test } from "bun:test"
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync } from "node:fs"
 import { tmpdir } from "node:os"
 import { join } from "node:path"
-import { headless } from "../scripts/headless"
-import { ROOT } from "../src/bridge"
-import { scrollTo, toasts } from "../src/kit/panel"
-import { activeTab, focused, until, window, type Headless, closeAll } from "./helpers"
+import { headless } from "../scripts/headless.ts"
+import { ROOT } from "../src/bridge.ts"
+import { scrollTo, toasts } from "../src/kit/panel.ts"
+import { activeTab, focused, until, window, type Headless, closeAll } from "./helpers.ts"
 
 afterEach(closeAll)
 

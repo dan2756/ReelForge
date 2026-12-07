@@ -8,12 +8,12 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test"
 import { readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import { Bridge } from "../src/bridge"
-import { DashboardWindow, beginFrame } from "../src/dashboard/app"
-import { pressClock } from "../src/dashboard/posting"
-import type { ExtensionView, Init } from "../src/dashboard/types"
+import { Bridge } from "../src/bridge.ts"
+import { DashboardWindow, beginFrame } from "../src/dashboard/app.ts"
+import { pressClock } from "../src/dashboard/posting.ts"
+import type { ExtensionView, Init } from "../src/dashboard/types.ts"
 import { createTestApp } from "tui"
-import { activeTab, focused, closeAll } from "./helpers"
+import { activeTab, focused, closeAll } from "./helpers.ts"
 import {
   channel,
   cleanup,
@@ -39,7 +39,7 @@ import {
   tmp,
   until,
   type Headless,
-} from "./posting_helpers"
+} from "./posting_helpers.ts"
 
 afterEach(closeAll)
 

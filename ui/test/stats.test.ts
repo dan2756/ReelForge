@@ -3,11 +3,11 @@
 // (What the Python side adds up is tested in dashboard/tests/test_totals.py.)
 
 import { afterEach, describe, expect, test } from "bun:test"
-import { columns, exact, hoverTitle, shareHeight, signed, timeLabels, trimmed } from "../src/dashboard/stats"
-import type { TotalsMetric, TotalsRow, TotalsView } from "../src/dashboard/types"
-import type { Slot } from "../src/lib/chart"
-import { cellLen, type Parts } from "../src/lib/styled"
-import { activeTab, until, window, type Headless, closeAll } from "./helpers"
+import { columns, exact, hoverTitle, shareHeight, signed, timeLabels, trimmed } from "../src/dashboard/stats.ts"
+import type { TotalsMetric, TotalsRow, TotalsView } from "../src/dashboard/types.ts"
+import type { Slot } from "../src/lib/chart.ts"
+import { cellLen, type Parts } from "../src/lib/styled.ts"
+import { activeTab, until, window, type Headless, closeAll } from "./helpers.ts"
 
 afterEach(closeAll)
 

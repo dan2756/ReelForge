@@ -151,8 +151,8 @@ class FaqTest(unittest.TestCase):
         from dashboard import posting_tab
 
         window = Path(faq.__file__).resolve().parent.parent / "ui" / "src" / "dashboard"
-        drawn = "".join((window / name).read_text("utf-8") for name in ("Posting.tsx", "Publish.tsx"))
-        for words in ("BY HAND", 'label="Post…"', "Stop before the Post button"):
+        drawn = "".join((window / name).read_text("utf-8") for name in ("posting.ts", "publish.ts"))
+        for words in ("BY HAND", '"post-go", x, y, "Post…"', "Stop before the Post button"):
             self.assertIn(words, drawn)
         self.assertIn("Press Post for me", posting_tab.HOW_PRESS)
         popup = (window.parent.parent.parent / "extension" / "popup" / "popup.js").read_text("utf-8")

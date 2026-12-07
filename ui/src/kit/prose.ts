@@ -2,9 +2,9 @@
 // a row at a time, its chips clickable.
 
 import type { Frame } from "tui"
-import type { Segs } from "../lib/styled"
-import { segs } from "./control"
-import { wrapStyled } from "./markdown"
+import type { Segs } from "../lib/styled.ts"
+import { segs } from "./control.ts"
+import { wrapStyled } from "./markdown.ts"
 
 /** Styled text wrapped to `width` from (x, y), in `base` where a segment has no style of its own; returns the row
  * after it. Its newlines start new rows. */

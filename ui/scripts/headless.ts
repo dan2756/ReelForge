@@ -4,10 +4,10 @@
 //   bun scripts/headless.ts dashboard '{"demo": true, "tab": "videos"}' 180 50      prints the screen
 
 import { createTestApp } from "tui"
-import type { Bridge } from "../src/bridge"
-import type { Init } from "../src/dashboard/types"
-import { Root, Sides } from "../src/root"
-import type { SetupInit } from "../src/setup/app"
+import type { Bridge } from "../src/bridge.ts"
+import type { Init } from "../src/dashboard/types.ts"
+import { Root, Sides } from "../src/root.ts"
+import type { SetupInit } from "../src/setup/app.ts"
 
 export type TestApp = ReturnType<typeof createTestApp>
 

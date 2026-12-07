@@ -4,15 +4,15 @@
 // its words scroll above them.
 
 import type { Frame, Rect } from "tui"
-import { put } from "../kit/clip"
-import { button, segs, type Variant } from "../kit/control"
-import { radio, textField } from "../kit/fields"
-import { optionList } from "../kit/lists"
-import { dialogButtons, modal, modalRoom, scroller } from "../kit/panel"
-import { wrapped, wrappedRows } from "../kit/prose"
-import { cellLen, truncate, type Segs } from "../lib/styled"
-import { DASH } from "../theme"
-import { PUBLISH_KEY, type DashState, type EpisodeData, type LogData, type SignupData } from "./state"
+import { put } from "../kit/clip.ts"
+import { button, segs, type Variant } from "../kit/control.ts"
+import { radio, textField } from "../kit/fields.ts"
+import { optionList } from "../kit/lists.ts"
+import { dialogButtons, modal, modalRoom, scroller } from "../kit/panel.ts"
+import { wrapped, wrappedRows } from "../kit/prose.ts"
+import { cellLen, truncate, type Segs } from "../lib/styled.ts"
+import { DASH } from "../theme.ts"
+import { PUBLISH_KEY, type DashState, type EpisodeData, type LogData, type SignupData } from "./state.ts"
 
 type Hex = `#${string}`
 

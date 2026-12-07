@@ -10,12 +10,12 @@
 // frame, and so does REELFORGE_MOTION=0, for anyone who'd rather he kept still.
 
 import type { Frame, Rect } from "tui"
-import { rgbOf } from "../theme"
-import { clip } from "./clip"
-import { ANIMATIONS, CHARS, FRAMES, MASCOT_HEIGHT, MASCOT_WIDTH, PALETTE, ROWS, type MascotAnimation } from "./mascot-frames"
-import { picture } from "./pixels"
+import { rgbOf } from "../theme.ts"
+import { clip } from "./clip.ts"
+import { ANIMATIONS, CHARS, FRAMES, MASCOT_HEIGHT, MASCOT_WIDTH, PALETTE, ROWS, type MascotAnimation } from "./mascot-frames.ts"
+import { picture } from "./pixels.ts"
 
-export { ANIMATIONS, type MascotAnimation } from "./mascot-frames"
+export { ANIMATIONS, type MascotAnimation } from "./mascot-frames.ts"
 
 /** "canvas": every animation the same size (43 x 18 cells), so switching never moves anything; "animation": only
  * what the animation draws on (the anvil alone for idle, look and wink: 35 x 11). */

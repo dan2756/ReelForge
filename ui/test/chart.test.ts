@@ -18,7 +18,7 @@ import {
   type Cell,
   type Series,
   type Slot,
-} from "../src/lib/chart"
+} from "../src/lib/chart.ts"
 
 const plain = (row: Cell[]) => row.map((c) => c.ch).join("")
 const series = (key: string, color: string, values: (number | null)[]): Series => ({ key, name: key, color, values })

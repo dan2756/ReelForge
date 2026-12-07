@@ -2,7 +2,7 @@
 // dashboard/data/demo.db as it starts, and windows started side by side found it open in another one.
 
 import { join } from "node:path"
-import { ROOT } from "../src/bridge"
+import { ROOT } from "../src/bridge.ts"
 
 /** What to give window() (helpers.ts) for a demo on its own database, after `preload` (the screenshots' sample data
  * unless given: a file in ui/test, or a path from the ReelForge folder). */

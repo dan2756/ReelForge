@@ -4,17 +4,17 @@
 // him. The Python side is studio/setup_service.py.
 
 import { matchesShortcut, type Frame, type Key, type Rect } from "tui"
-import type { Bridge } from "../bridge"
-import { put } from "../kit/clip"
-import { control, focus, focusId, isPress } from "../kit/control"
-import { redrawIn, type MascotOptions } from "../kit/mascot"
-import { drawToasts, modal, modalRoom, pages, panel, scroller, toasts, wrapText } from "../kit/panel"
-import { picture } from "../kit/pixels"
-import { cellLen, type Segs } from "../lib/styled"
-import type { Exit, Screen } from "../screen"
-import { DASH, EMBER, rgbOf } from "../theme"
-import { buttonPlaces, buttonRow, dialogFoot, drawLines, hanging, plain, setupFrame, SURFACE, wrapSegs, type Btn } from "./frame"
-import { Onboard } from "./onboard"
+import type { Bridge } from "../bridge.ts"
+import { put } from "../kit/clip.ts"
+import { control, focus, focusId, isPress } from "../kit/control.ts"
+import { redrawIn, type MascotOptions } from "../kit/mascot.ts"
+import { drawToasts, modal, modalRoom, pages, panel, scroller, toasts, wrapText } from "../kit/panel.ts"
+import { picture } from "../kit/pixels.ts"
+import { cellLen, type Segs } from "../lib/styled.ts"
+import type { Exit, Screen } from "../screen.ts"
+import { DASH, EMBER, rgbOf } from "../theme.ts"
+import { buttonPlaces, buttonRow, dialogFoot, drawLines, hanging, plain, setupFrame, SURFACE, wrapSegs, type Btn } from "./frame.ts"
+import { Onboard } from "./onboard.ts"
 
 type Hex = `#${string}`
 

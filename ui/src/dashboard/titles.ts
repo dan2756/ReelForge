@@ -1,10 +1,10 @@
 // Chart titles: the numbers that matter for the chart as drawn, or, while the mouse is over it, that slot's numbers.
 
-import { MARK, type Series } from "../lib/chart"
-import { fmtAge, fmtDelta, fmtNum, interp } from "../lib/format"
-import type { Parts, Segs } from "../lib/styled"
-import { DASH } from "../theme"
-import type { MetricView, Variant } from "./types"
+import { MARK, type Series } from "../lib/chart.ts"
+import { fmtAge, fmtDelta, fmtNum, interp } from "../lib/format.ts"
+import type { Parts, Segs } from "../lib/styled.ts"
+import { DASH } from "../theme.ts"
+import type { MetricView, Variant } from "./types.ts"
 
 const MUTED = DASH.muted
 const GOOD = DASH.good

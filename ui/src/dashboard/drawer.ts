@@ -5,15 +5,15 @@
 // are at the top. With nothing in it, the mascot sleeps over what it says.
 
 import type { Frame, Rect } from "tui"
-import { control, isPress, segs } from "../kit/control"
-import { optionList, type Option } from "../kit/lists"
-import { asleep } from "../kit/mascot"
-import { tween } from "../kit/motion"
-import { dim, panel, reading, wrapText } from "../kit/panel"
-import { cellLen, plain, segsLen, truncate, type Segs } from "../lib/styled"
-import { DASH } from "../theme"
-import { TOP_ROWS, type DashState } from "./state"
-import type { NotesView } from "./types"
+import { control, isPress, segs } from "../kit/control.ts"
+import { optionList, type Option } from "../kit/lists.ts"
+import { asleep } from "../kit/mascot.ts"
+import { tween } from "../kit/motion.ts"
+import { dim, panel, reading, wrapText } from "../kit/panel.ts"
+import { cellLen, plain, segsLen, truncate, type Segs } from "../lib/styled.ts"
+import { DASH } from "../theme.ts"
+import { TOP_ROWS, type DashState } from "./state.ts"
+import type { NotesView } from "./types.ts"
 
 export const DRAWER_WIDTH = 52
 const BESIDE = 100 // columns the tab keeps beside the open drawer; a narrower window has the drawer over the tab

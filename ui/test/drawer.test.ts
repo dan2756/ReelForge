@@ -4,10 +4,10 @@
 // same four notifications at any hour (notes_preload.py): the demo's own depend on the clock. Then the pop-ups.
 
 import { afterEach, describe, expect, test } from "bun:test"
-import { DRAWER_WIDTH } from "../src/dashboard/drawer"
-import type { TableView } from "../src/dashboard/types"
-import { activeTab, focused, window, type Headless, closeAll } from "./helpers"
-import { ownData } from "./scratch"
+import { DRAWER_WIDTH } from "../src/dashboard/drawer.ts"
+import type { TableView } from "../src/dashboard/types.ts"
+import { activeTab, focused, window, type Headless, closeAll } from "./helpers.ts"
+import { ownData } from "./scratch.ts"
 
 afterEach(closeAll)
 

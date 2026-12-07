@@ -5,15 +5,15 @@
 // window the mascot stands under the list of steps.
 
 import type { Frame, Rect } from "tui"
-import { put } from "../kit/clip"
-import { focus, focusId } from "../kit/control"
-import { boxRows, checkList, radio, textBox, textField, toggle, type Choice } from "../kit/fields"
-import { mascot, MASCOT_BODY } from "../kit/mascot"
-import { modal, modalRoom, panel, scroller, scrollTo } from "../kit/panel"
-import { cellLen, type Segs } from "../lib/styled"
-import { DASH, mix } from "../theme"
-import type { SetupContext } from "./app"
-import { buttonRow, dialogFoot, drawLines, frameLayout, plain, RED, setupFrame, SURFACE, wrapSegs } from "./frame"
+import { put } from "../kit/clip.ts"
+import { focus, focusId } from "../kit/control.ts"
+import { boxRows, checkList, radio, textBox, textField, toggle, type Choice } from "../kit/fields.ts"
+import { mascot, MASCOT_BODY } from "../kit/mascot.ts"
+import { modal, modalRoom, panel, scroller, scrollTo } from "../kit/panel.ts"
+import { cellLen, type Segs } from "../lib/styled.ts"
+import { DASH, mix } from "../theme.ts"
+import type { SetupContext } from "./app.ts"
+import { buttonRow, dialogFoot, drawLines, frameLayout, plain, RED, setupFrame, SURFACE, wrapSegs } from "./frame.ts"
 
 type Hex = `#${string}`
 

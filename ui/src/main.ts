@@ -15,11 +15,11 @@
 
 import { writeFileSync } from "node:fs"
 import { runApp } from "tui"
-import type { Bridge } from "./bridge"
-import type { Init } from "./dashboard/types"
-import { Root, Sides, type First } from "./root"
-import type { Exit } from "./screen"
-import type { SetupInit } from "./setup/app"
+import type { Bridge } from "./bridge.ts"
+import type { Init } from "./dashboard/types.ts"
+import { Root, Sides, type First } from "./root.ts"
+import type { Exit } from "./screen.ts"
+import type { SetupInit } from "./setup/app.ts"
 
 const [screen = "dashboard", raw = "{}"] = process.argv.slice(2)
 let options: Record<string, unknown> = {}

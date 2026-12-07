@@ -3,8 +3,8 @@
 // keyboard in a window too short for all of it.
 
 import { afterEach, describe, expect, test } from "bun:test"
-import { placed } from "../src/kit/control"
-import { until, window, type Headless, closeAll } from "./helpers"
+import { placed } from "../src/kit/control.ts"
+import { until, window, type Headless, closeAll } from "./helpers.ts"
 
 afterEach(closeAll)
 

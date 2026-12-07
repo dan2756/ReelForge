@@ -13,16 +13,16 @@
 // The extension is optional, and everything on the Publish tab's By hand rows works without it.
 
 import type { Frame, Key } from "tui"
-import { fillRect, put } from "../kit/clip"
-import { button, buttonWidth, control, focus, isPress, segs, type ButtonOptions } from "../kit/control"
-import { toggle } from "../kit/fields"
-import { dialogButtons, modal, modalRoom, scrollOffset, scroller, scrollTo, toasts } from "../kit/panel"
-import { fit } from "../lib/fit"
-import { cellLen, lines as splitLines, plain, segsLen, type Parts, type Segs } from "../lib/styled"
-import { DASH } from "../theme"
-import type { DashState, PostData } from "./state"
-import type { ExtensionInstall, ExtensionView, FilesView, PlatformInfo, PostInfoPlatform, PostingRow, PostingView } from "./types"
-import { apiLine, focusRow } from "./youtube_api"
+import { fillRect, put } from "../kit/clip.ts"
+import { button, buttonWidth, control, focus, isPress, segs, type ButtonOptions } from "../kit/control.ts"
+import { toggle } from "../kit/fields.ts"
+import { dialogButtons, modal, modalRoom, scrollOffset, scroller, scrollTo, toasts } from "../kit/panel.ts"
+import { fit } from "../lib/fit.ts"
+import { cellLen, lines as splitLines, plain, segsLen, type Parts, type Segs } from "../lib/styled.ts"
+import { DASH } from "../theme.ts"
+import type { DashState, PostData } from "./state.ts"
+import type { ExtensionInstall, ExtensionView, FilesView, PlatformInfo, PostInfoPlatform, PostingRow, PostingView } from "./types.ts"
+import { apiLine, focusRow } from "./youtube_api.ts"
 
 type Hex = `#${string}`
 

@@ -4,7 +4,7 @@
 
 import { existsSync } from "node:fs"
 import { dirname, join, resolve } from "node:path"
-import { restyle } from "./theme"
+import { restyle } from "./theme.ts"
 
 export const ROOT = process.env.REELFORGE_ROOT || resolve(dirname(import.meta.dir), "..")
 

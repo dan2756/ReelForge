@@ -6,9 +6,9 @@
 
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs"
 import { join, resolve } from "node:path"
-import { ROOT } from "../src/bridge"
-import { DASH } from "../src/theme"
-import { headless, type Headless, type TestApp } from "./headless"
+import { ROOT } from "../src/bridge.ts"
+import { DASH } from "../src/theme.ts"
+import { headless, type Headless, type TestApp } from "./headless.ts"
 
 type Size = [number, number]
 const APP: Size = [180, 50]

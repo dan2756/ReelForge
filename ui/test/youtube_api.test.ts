@@ -8,10 +8,10 @@
 import { afterEach, describe, expect, setDefaultTimeout, test } from "bun:test"
 import { existsSync, readFileSync, writeFileSync } from "node:fs"
 import { join } from "node:path"
-import type { PostingView, YouTubeApiView } from "../src/dashboard/types"
-import { toasts } from "../src/kit/panel"
-import { focused, closeAll } from "./helpers"
-import { channel, cleanup, clearPopups, clickAt, clickText, demo, dialog, dialogLines, findText, flat, formRows, frame, hideElsewhere, jobsMade, listed, popups, posting, row as rowOf, shut, tmp, until, type Headless } from "./posting_helpers"
+import type { PostingView, YouTubeApiView } from "../src/dashboard/types.ts"
+import { toasts } from "../src/kit/panel.ts"
+import { focused, closeAll } from "./helpers.ts"
+import { channel, cleanup, clearPopups, clickAt, clickText, demo, dialog, dialogLines, findText, flat, formRows, frame, hideElsewhere, jobsMade, listed, popups, posting, row as rowOf, shut, tmp, until, type Headless } from "./posting_helpers.ts"
 
 afterEach(closeAll)
 

@@ -13,12 +13,12 @@ import {
   logoutDialog,
   removeDialog,
   signupDialog,
-} from "./common_dialogs"
-import { apiDialog, apiPostDialog } from "./youtube_api"
-import { extensionDialog, postDialog } from "./posting"
-import { deleteProfileDialog, profilesDialog } from "./profiles"
-import { discardProfileDialog, factoryResetDialog, moveFolderDialog, uninstallDialog } from "./settings"
-import type { DashState } from "./state"
+} from "./common_dialogs.ts"
+import { apiDialog, apiPostDialog } from "./youtube_api.ts"
+import { extensionDialog, postDialog } from "./posting.ts"
+import { deleteProfileDialog, profilesDialog } from "./profiles.ts"
+import { discardProfileDialog, factoryResetDialog, moveFolderDialog, uninstallDialog } from "./settings.ts"
+import type { DashState } from "./state.ts"
 
 /** Whether a dialog was open in the frame before, and what had the keyboard before the first of them opened. */
 let wasOpen = false

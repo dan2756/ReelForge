@@ -8,14 +8,14 @@
 // moves onto another row when they don't fit side by side.
 
 import type { Frame, Rect } from "tui"
-import { fillRect, put } from "../kit/clip"
-import { button, buttonWidth, segs, type Variant } from "../kit/control"
-import { MASCOT, mascot, type MascotOptions } from "../kit/mascot"
-import { progress } from "../kit/motion"
-import { picture } from "../kit/pixels"
-import { cellLen, lines as splitLines, segsLen, type Segs } from "../lib/styled"
-import { along, DASH, EMBER, hex, mix, rgbOf } from "../theme"
-import type { SetupInit } from "./app"
+import { fillRect, put } from "../kit/clip.ts"
+import { button, buttonWidth, segs, type Variant } from "../kit/control.ts"
+import { MASCOT, mascot, type MascotOptions } from "../kit/mascot.ts"
+import { progress } from "../kit/motion.ts"
+import { picture } from "../kit/pixels.ts"
+import { cellLen, lines as splitLines, segsLen, type Segs } from "../lib/styled.ts"
+import { along, DASH, EMBER, hex, mix, rgbOf } from "../theme.ts"
+import type { SetupInit } from "./app.ts"
 
 type Hex = `#${string}`
 type LogoRows = [string, string | null, string | null][][]

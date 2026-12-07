@@ -1,8 +1,8 @@
 // A little Markdown, as lines of styled text a width wide (the FAQ's answers, release notes), and styled text wrapped
 // at its spaces: what a panel or a dialog draws one line a row with segs().
 
-import { cellLen, charWidth, type Seg, type Segs } from "../lib/styled"
-import { DASH, mix } from "../theme"
+import { cellLen, charWidth, type Seg, type Segs } from "../lib/styled.ts"
+import { DASH, mix } from "../theme.ts"
 
 /** Inline Markdown in a line: **bold**, `code`, _italic_, [links](url) and <links> (shown as their text), nested
  * (a link inside bold stays bold), and \* style escapes. */
