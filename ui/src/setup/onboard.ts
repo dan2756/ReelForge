@@ -97,6 +97,7 @@ export class Onboard {
   /** Ctrl+Q or Ctrl+C in a dialog: with Leave without saving? up, leave; from a sign-up guide, that question. */
   quitKey() {
     if (this.leaving) return this.s.quit(0)
+    if (this.guide) this.guide.closed = true
     this.guide = null
     this.leaving = true
     this.s.redraw()
@@ -382,6 +383,8 @@ export class Onboard {
 class SignupGuide {
   private opened = "" // what opened, said under the button: a private window, for a second channel
   private problem = ""
+  /** It's no longer showing (Ctrl+Q put Leave without saving? in its place): an answer that comes now does nothing. */
+  closed = false
 
   constructor(
     private s: SetupContext,
@@ -398,6 +401,7 @@ class SignupGuide {
     } catch (e) {
       return bridge.failed(e) // nothing opened, so nothing here says it did
     }
+    if (this.closed) return
     this.opened = said || "Opened in your browser. Come back here when you're done."
     if (this.guide.account) frame.focused = "guide-handle/field"
     else focus(frame, "guide-done")
@@ -407,7 +411,7 @@ class SignupGuide {
   private async done(typed = this.handle) {
     if (!this.guide.account) return this.onDone(null)
     const res = await this.s.bridge.ask<{ handle?: string; error?: string }>("signup_handle", typed)
-    if (!res) return
+    if (!res || this.closed) return
     if (res.error) {
       this.problem = res.error
       this.s.redraw()

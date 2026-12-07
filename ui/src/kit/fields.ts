@@ -86,6 +86,8 @@ export function textField(frame: Frame, id: string, rect: Rect, value: string, o
       else hadKeyboard.delete(focusedId)
       // (only the part inside the clip: tui's field writes every cell it's given, and takes clicks there)
       Input.Field(root, (shown && clip.cut({ x: r.x + 1, y: r.y, columns: Math.max(1, r.columns - 2), rows: 1 })) || { x: 0, y: 0, columns: 0, rows: 0 })
+      // (scrolled out of view with the keyboard, its cursor would be drawn at the screen's corner)
+      if (!shown && focused && frame.cursor) frame.cursor = null
     },
   )
   placed.set(focusedId, r)
@@ -112,8 +114,12 @@ export function textBox(frame: Frame, id: string, rect: Rect, value: string, onC
     (root) => {
       if (!shown) return Textarea.Field(root, { x: 0, y: 0, columns: 0, rows: 0 })
       const keep = outside(frame, inner)
+      const regions = frame.regions.length
       Textarea.Field(root, inner)
       keep()
+      // ... and takes clicks and the wheel only on the rows in view (tui would take them on the hidden rows too, over
+      // the step's title or the buttons under it): a click maps through the field's own rect, so it lands on its line
+      for (const region of frame.regions.slice(regions)) region.rect = clip.cut(region.rect) ?? { x: 0, y: 0, columns: 0, rows: 0 }
       if (frame.cursor && !clip.has(frame.cursor.x, frame.cursor.y)) frame.cursor = null // (its row is scrolled away)
     },
   )

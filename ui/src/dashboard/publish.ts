@@ -43,8 +43,8 @@ export function publish(frame: Frame, rect: Rect, s: DashState) {
     const view = s.bridge.view<FilesView>("files")
     const count = view?.items.length ?? 0
     // no videos yet: as tall as what it says to do, the whole of the folder's path included
-    const said = count ? 0 : (view?.empty ?? []).flatMap((l) => wrapSegs(l, rect.columns - 1 - 4)).length
-    const filesRows = 4 + Math.max(Math.min(count, STACKED_VIDEOS) * 3, said, 3)
+    const emptyRows = count ? 0 : (view?.empty ?? []).flatMap((l) => wrapSegs(l, rect.columns - 1 - 4)).length
+    const filesRows = 4 + Math.max(Math.min(count, STACKED_VIDEOS) * 3, emptyRows, 3)
     const form = formBody(frame, s, rect.columns - 1 - 4)
     const formRows = form.rows + 2
     const total = 1 + filesRows + 1 + formRows + 1 + best.rows

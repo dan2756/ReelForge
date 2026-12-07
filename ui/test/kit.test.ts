@@ -5,7 +5,8 @@ import { describe, expect, test } from "bun:test"
 import { createTestApp, type Frame } from "tui"
 import { headerFit, tabWindow } from "../src/dashboard/app.ts"
 import { clip, put } from "../src/kit/clip.ts"
-import { segs } from "../src/kit/control.ts"
+import { control, segs } from "../src/kit/control.ts"
+import { textBox } from "../src/kit/fields.ts"
 import { stretched } from "../src/kit/lists.ts"
 import { wrapText } from "../src/kit/panel.ts"
 import { digitsCells, hasDigits, picture, shown } from "../src/kit/pixels.ts"
@@ -81,6 +82,35 @@ describe("the pictures", () => {
       expect(cell.text).toBe("▀") // the plain half pixels: the grid line keeps its half of the cell
       expect(cell.fg).toBe("#313131") // (the grid's grey, at the 32 levels a pixel's colour has)
     }
+  })
+})
+
+describe("a text box half scrolled out of its view", () => {
+  test("shows the lines that belong in the rows in view, and takes clicks only there", () => {
+    let pressed = 0
+    const app = createTestApp({
+      columns: 30,
+      rows: 8,
+      mouse: true,
+      view: (frame) => {
+        clip.reset(frame.rect, "#000000")
+        picture.begin(30, 8)
+        // a button over the box's hidden rows, drawn first (as a step's title is, above the view that scrolls)
+        control(frame, "under", { x: 0, y: 0, columns: 30, rows: 2 }, { mouse: (key) => (key.mouse?.action === "press" ? ((pressed += 1), true) : false) }, () => {})
+        clip.push({ x: 0, y: 2, columns: 30, rows: 6 })
+        textBox(frame, "box", { x: 0, y: 0, columns: 20, rows: 4 }, "one\ntwo\nthree\nfour", () => {})
+        clip.pop()
+      },
+    })
+    const rows = app.screen()
+    expect(rows[2]).toContain("three") // its third line, in its third row: the first two are out of view
+    expect(rows[3]).toContain("four")
+    expect(rows[0] ?? "").not.toContain("one") // nothing of it painted outside the view
+    app.click(5, 1) // on a hidden row of it
+    expect(app.focused()).not.toBe("box/field")
+    expect(pressed).toBe(1) // ... the click went to what's drawn there
+    app.click(5, 3) // on a row in view
+    expect(app.focused()).toBe("box/field")
   })
 })
 

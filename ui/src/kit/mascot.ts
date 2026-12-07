@@ -13,6 +13,7 @@ import type { Frame, Rect } from "tui"
 import { rgbOf } from "../theme.ts"
 import { clip } from "./clip.ts"
 import { redrawIn } from "./motion.ts"
+import { windowMap } from "./panel.ts"
 import { ANIMATIONS, CHARS, FRAMES, MASCOT_HEIGHT, MASCOT_WIDTH, PALETTE, ROWS, type MascotAnimation } from "./mascot-frames.ts"
 import { picture } from "./pixels.ts"
 
@@ -104,7 +105,7 @@ interface Playing {
   /** The frame (frame.generation) he was last drawn in: not drawn in the one before, he starts over. */
   seen: number
 }
-const playing = new Map<string, Playing>()
+const playing = windowMap<string, Playing>() // (each window starts its own)
 
 /** Draws the mascot with his top left at a cell, `id` keeping his place in what he's playing. Transparent pixels show
  * what's behind him in the picture (the window's black, a panel), and cells he doesn't touch keep what's drawn there.
@@ -126,7 +127,7 @@ export function mascot(frame: Frame, id: string, x: number, y: number, o: Mascot
   } else {
     const key = `${o.once ?? ""}|${o.cue ?? 0}|${o.animation}`
     let p = playing.get(id)
-    if (!p || p.key !== key || frame.generation > p.seen + 1) playing.set(id, (p = { key, start: frame.time, seen: 0 }))
+    if (!p || p.key !== key || frame.generation > p.seen + 1 || frame.time < p.start) playing.set(id, (p = { key, start: frame.time, seen: 0 }))
     p.seen = frame.generation
     const at = mascotAt(o, frame.time - p.start)
     animation = at.animation

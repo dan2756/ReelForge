@@ -89,6 +89,10 @@ function move(key: Key, index: number, count: number, page: number): number | nu
   return null
 }
 
+function paging(key: Key): boolean {
+  return key.name === "pageup" || key.name === "pagedown"
+}
+
 /** Keeps `index` in a view of `shown` rows from `offset`. */
 function follow(offset: number, index: number, shown: number, total: number): number {
   let o = offset
@@ -197,6 +201,8 @@ export function table(frame: Frame, id: string, rect: Rect, data: TableData | un
     {
       keys: (key) => {
         const i = move(key, Math.max(index, 0), rows.length, Math.max(1, shown - 1))
+        // (Page Up or Page Down that can't move the highlight goes on to the view round the table)
+        if (i !== null && i === index && paging(key)) return false
         if (i !== null) {
           o.onSelect?.(keys[i] ?? null)
           return true
@@ -212,9 +218,10 @@ export function table(frame: Frame, id: string, rect: Rect, data: TableData | un
         if (!m) return false
         if (m.action === "scroll-up" || m.action === "scroll-down") {
           // (one that can't move that way leaves the wheel to the view round it)
-          const next = Math.max(0, Math.min(Math.max(0, rows.length - shown), offset + (m.action === "scroll-up" ? -3 : 3)))
+          const from = offsets.get(id) ?? offset // (a second notch before the next frame goes on from the first)
+          const next = Math.max(0, Math.min(Math.max(0, rows.length - shown), from + (m.action === "scroll-up" ? -3 : 3)))
           offsets.set(id, next)
-          return next !== offset
+          return next !== from
         }
         if (!isPress(key)) return false
         const row = rows[offset + m.y - body.y]
@@ -314,6 +321,7 @@ export function optionList(frame: Frame, id: string, rect: Rect, items: Option[]
     {
       keys: (key) => {
         let i = move(key, Math.max(index, 0), items.length, 3)
+        if (i !== null && i === index && paging(key)) return false // (on to the view round the list)
         if (i !== null) {
           // past the ones that can't be picked, the way the keys went (or back, at an end)
           const step = i < index || key.name === "home" ? (key.name === "home" ? 1 : -1) : 1
@@ -337,9 +345,10 @@ export function optionList(frame: Frame, id: string, rect: Rect, items: Option[]
         const m = key.mouse
         if (!m) return false
         if (m.action === "scroll-up" || m.action === "scroll-down") {
-          const next = Math.max(0, Math.min(Math.max(0, total - rect.rows), offset + (m.action === "scroll-up" ? -3 : 3)))
+          const from = offsets.get(id) ?? offset
+          const next = Math.max(0, Math.min(Math.max(0, total - rect.rows), from + (m.action === "scroll-up" ? -3 : 3)))
           offsets.set(id, next)
-          return next !== offset
+          return next !== from
         }
         if (!isPress(key)) return false
         const i = at(m.y)

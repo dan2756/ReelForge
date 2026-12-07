@@ -128,15 +128,10 @@ export function areaChart(frame: Frame, rect: Rect, o: AreaOptions): number | nu
     put(frame, at, foot, t, { fg: DASH.faint as Hex })
     free = at + cellLen(t) + 2
   }
-  // the videos' marks, with as much of each name as fits before the next
-  if (marks) {
-    const placed = (o.marks ?? []).map((m) => ({ c: markCol(m.x), label: m.label })).sort((a, b) => a.c - b.c)
-    placed.forEach((m, i) => {
-      const room = (placed[i + 1]?.c ?? left + pw + 1) - m.c - 3
-      put(frame, m.c, rect.y, "▼", { fg: DASH.warn as Hex })
-      if (room >= 4) put(frame, m.c + 2, rect.y, m.label, { fg: DASH.warn as Hex }, { x: m.c + 2, y: rect.y, columns: room, rows: 1 })
-    })
-  }
+  // the videos' marks, each name in as many whole words as fit (markPlaces, as on the Stats tab's charts)
+  if (marks)
+    for (const m of markPlaces((o.marks ?? []).map((m) => ({ c: markCol(m.x), label: m.label })), left, left + pw))
+      put(frame, m.at, rect.y, m.text, { fg: DASH.warn as Hex })
   if (slot !== null) {
     for (let r = plotTop; r < plotTop + rows; r++) picture.mark(frame, slotX, r, "│", 0x6f6f8c)
     for (const e of edges) picture.mark(frame, slotX, Math.floor(e / 2), "●", WHITE)

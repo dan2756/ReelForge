@@ -288,6 +288,7 @@ export function scroller(frame: Frame, id: string, rect: Rect, total: number, bo
     const next = Math.max(0, Math.min(max, to))
     if (next === offset) return false
     offsets.set(id, next)
+    offset = next // (a second notch before the next frame goes on from here)
     return true
   }
   // the wheel anywhere over the view, and over the controls in it that don't scroll themselves (with nothing to
