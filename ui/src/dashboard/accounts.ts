@@ -9,7 +9,7 @@ import { put } from "../kit/clip.ts"
 import { button, buttonWidth, segs } from "../kit/control.ts"
 import { textField } from "../kit/fields.ts"
 import { progress } from "../kit/motion.ts"
-import { panel, reading, scroller } from "../kit/panel.ts"
+import { panel, reading, scroller, windowMap } from "../kit/panel.ts"
 import { PANEL } from "../kit/pixels.ts"
 import { wrapped } from "../kit/prose.ts"
 import { clockLabels, MARK } from "../lib/chart.ts"
@@ -187,7 +187,7 @@ function connected(frame: Frame, rect: Rect, s: DashState, p: AccountPanelView) 
   if (p.chart) followers(frame, { ...rect, y: y + 1, rows: rect.y + rect.rows - y - 1 }, p.key, p.chart)
 }
 
-const hovered = new Map<string, number | null>()
+const hovered = windowMap<string, number | null>() // (each window its own)
 
 /** The followers chart: its heading (or what the bucket under the pointer read), and the followers as a glowing curve
  * from the first reading on, on round numbers that hug them (so growth shows), estimates hatched. */

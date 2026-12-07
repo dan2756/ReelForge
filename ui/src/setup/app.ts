@@ -60,6 +60,9 @@ interface Part {
   view: (frame: Frame) => void
   /** Esc, Ctrl+Q or Ctrl+C. */
   escape: () => void
+  /** Ctrl+Q or Ctrl+C inside one of its dialogs (escape() unless it says otherwise): with the question about leaving
+   * already up, they leave. */
+  quitKey?: () => void
   leave?: () => void
 }
 
@@ -107,7 +110,12 @@ export class SetupApp implements Screen {
 
   view = (frame: Frame) => {
     this.frame = frame
-    setQuitKey(() => this.parts[this.step].escape()) // Ctrl+Q in a dialog asks to leave, as it does outside one
+    setQuitKey(() => {
+      // Ctrl+Q in a dialog: asks to leave, as it does outside one, and leaves when that's the question showing
+      const part = this.parts[this.step]
+      if (part.quitKey) part.quitKey()
+      else part.escape()
+    })
     this.parts[this.step].view(frame)
     drawToasts(frame, 2)
   }
@@ -333,6 +341,12 @@ class Work implements Part {
   escape() {
     if (this.finished) this.s.quit(0)
     else this.leaving = !this.leaving // (Esc again: keep going)
+  }
+
+  /** Ctrl+Q or Ctrl+C with Stop setting up? showing: stop, as its Stop does (Esc there keeps going). */
+  quitKey() {
+    if (this.leaving || this.finished) this.s.quit(0)
+    else this.leaving = true
   }
 
   view(frame: Frame) {

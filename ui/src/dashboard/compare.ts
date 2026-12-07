@@ -9,7 +9,7 @@ import { put } from "../kit/clip.ts"
 import { segs } from "../kit/control.ts"
 import { optionList, table, type Option } from "../kit/lists.ts"
 import { progress } from "../kit/motion.ts"
-import { heading as title, panel, reading, scroller, wrapText } from "../kit/panel.ts"
+import { heading as title, panel, reading, scroller, wrapText, windowMap } from "../kit/panel.ts"
 import { PANEL, picture, TRACK } from "../kit/pixels.ts"
 import { fit, whole } from "../lib/fit.ts"
 import { segsLen, type Segs } from "../lib/styled.ts"
@@ -173,7 +173,7 @@ function scoreboard(frame: Frame, rect: Rect, view: CompareView, grow: number) {
   )
 }
 
-const hover = new Map<string, number | null>()
+const hover = windowMap<string, number | null>() // (each window its own)
 
 /** A platform's typical video (or the episode there) against the hours since it went up. Its heading loses whole
  * pieces from its end where it doesn't fit; under the pointer it reads that hour's views. */

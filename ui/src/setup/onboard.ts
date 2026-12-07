@@ -94,6 +94,14 @@ export class Onboard {
     this.leaving = true
   }
 
+  /** Ctrl+Q or Ctrl+C in a dialog: with Leave without saving? up, leave; from a sign-up guide, that question. */
+  quitKey() {
+    if (this.leaving) return this.s.quit(0)
+    this.guide = null
+    this.leaving = true
+    this.s.redraw()
+  }
+
   /** Give the keyboard to something once the window is next drawn. */
   private focusOn(id: string) {
     if (!this.frame) return
@@ -165,7 +173,7 @@ export class Onboard {
       return this.s.redraw()
     }
     const res = await bridge.ask<{ ok: boolean; step?: Step; errors?: Record<string, string>; first?: string; status?: string }>("onboard_next", this.raws)
-    if (!res || this.step !== step) return
+    if (!res || this.step?.key !== step.key) return // (by its key: an answer to a change made the step a new object)
     if (res.ok && res.step) return this.show(res.step)
     this.errors = res.errors ?? {}
     this.status = res.status ?? ""
@@ -181,7 +189,7 @@ export class Onboard {
     return this.oneAtATime(async () => {
       const from = this.step
       const s = await this.s.bridge.ask<Step | null>("onboard_back", this.raws)
-      if (s && this.step === from) this.show(s)
+      if (s && this.step?.key === from?.key) this.show(s)
     })
   }
 

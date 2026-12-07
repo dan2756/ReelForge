@@ -10,7 +10,7 @@ import { pointsChart } from "../kit/area.ts"
 import { put } from "../kit/clip.ts"
 import { button, segs } from "../kit/control.ts"
 import { progress } from "../kit/motion.ts"
-import { panel, reading, scroller } from "../kit/panel.ts"
+import { panel, reading, scroller, windowMap } from "../kit/panel.ts"
 import { PANEL, picture } from "../kit/pixels.ts"
 import { clockLabels, MARK, type Slot } from "../lib/chart.ts"
 import { fit } from "../lib/fit.ts"
@@ -201,7 +201,7 @@ function tipLines(view: TotalsMetric, slot: number): Segs[] | null {
   return rows
 }
 
-const hover = new Map<string, number | null>()
+const hover = windowMap<string, number | null>() // (each window its own)
 
 /** The counted platforms added up: a glowing area that hugs the numbers (so growth shows), with the time along the
  * bottom and a ▼ where each video went up. */

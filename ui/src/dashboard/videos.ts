@@ -8,7 +8,7 @@ import { clip, fillRect, put } from "../kit/clip.ts"
 import { focus, hovered, segs } from "../kit/control.ts"
 import { table } from "../kit/lists.ts"
 import { progress } from "../kit/motion.ts"
-import { panel, reading, wrapText } from "../kit/panel.ts"
+import { panel, reading, wrapText, windowMap } from "../kit/panel.ts"
 import { PANEL } from "../kit/pixels.ts"
 import { ageLabels, type Series } from "../lib/chart.ts"
 import { fit, fitRows } from "../lib/fit.ts"
@@ -78,7 +78,7 @@ export function videos(frame: Frame, rect: Rect, s: DashState) {
 export function badgesHow(frame: Frame, line: Rect, how: string) {
   const width = Math.min(70, line.columns - 2)
   const text = wrapText(how, width - 4)
-  const box = { x: line.x + 1, y: line.y + 1, columns: width, rows: text.length + 2 }
+  const box = { x: line.x + 1, y: line.y + line.rows, columns: width, rows: text.length + 2 } // (under the line: a strip of them too)
   fillRect(frame, box, { bg: DASH.overlay as Hex })
   clip.on(DASH.overlay, () => {
     for (let r = 0; r < box.rows; r++) put(frame, box.x, box.y + r, "▌", { fg: DASH.warn as Hex })
@@ -88,7 +88,7 @@ export function badgesHow(frame: Frame, line: Rect, how: string) {
 
 const HEAD: Segs = [["VIEWS SINCE POSTING  ", "bold"]]
 
-const hover = new Map<string, number | null>()
+const hover = windowMap<string, number | null>() // (each window its own)
 
 /** The highlighted video's views hour by hour since it went up, against your typical video's, the line drawing in
  * from the left whenever another video is picked. */

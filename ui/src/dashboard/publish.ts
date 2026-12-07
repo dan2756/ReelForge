@@ -29,20 +29,22 @@ const STACKED_VIDEOS = 2
 const NAME = 12 // the columns a platform's name takes in the preview
 const CAPTION_MAX = 200 // characters the caption's box takes
 
-let drawnAt = -2 // the frame the tab was last drawn in
-
 export function publish(frame: Frame, rect: Rect, s: DashState) {
   // The preview of the form as it is, whenever the tab opens (another tab and back, or nothing picked yet). Not before
   // the Python side has said anything: its first words bring the picked video's caption and its preview, which an
   // empty form sent first would have replaced.
   const said = s.bridge.view("form") !== undefined || s.bridge.view("preview") !== undefined
-  if (frame.generation !== drawnAt + 1 && said) s.bridge.send("form_changed", s.caption, s.tags)
-  drawnAt = frame.generation
+  const tab = s.keep("publish", () => ({ drawnAt: -2 })) // the frame the tab was last drawn in, in this window
+  if (frame.generation !== tab.drawnAt + 1 && said) s.bridge.send("form_changed", s.caption, s.tags)
+  tab.drawnAt = frame.generation
   const best = bestPanel(frame, s)
   if (rect.columns < SIDE_BY_SIDE) {
     // A narrow window: the videos, the form and the best times one under another, scrolling as one page.
-    const count = s.bridge.view<FilesView>("files")?.items.length ?? 0
-    const filesRows = 4 + Math.max(Math.min(count, STACKED_VIDEOS) * 3, 3)
+    const view = s.bridge.view<FilesView>("files")
+    const count = view?.items.length ?? 0
+    // no videos yet: as tall as what it says to do, the whole of the folder's path included
+    const said = count ? 0 : (view?.empty ?? []).flatMap((l) => wrapSegs(l, rect.columns - 1 - 4)).length
+    const filesRows = 4 + Math.max(Math.min(count, STACKED_VIDEOS) * 3, said, 3)
     const form = formBody(frame, s, rect.columns - 1 - 4)
     const formRows = form.rows + 2
     const total = 1 + filesRows + 1 + formRows + 1 + best.rows

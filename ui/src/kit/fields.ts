@@ -10,6 +10,25 @@ import { control, isPress, placed } from "./control.ts"
 
 type Hex = `#${string}`
 
+/** The cells of a rect outside the clip, as they are now; the function returned puts them back. */
+function outside(frame: Frame, rect: Rect): () => void {
+  const { cells } = frame
+  const saved: [number, number, number, number][] = []
+  for (let y = rect.y; y < rect.y + rect.rows; y++)
+    for (let x = rect.x; x < rect.x + rect.columns; x++) {
+      if (clip.has(x, y) || x < 0 || y < 0 || x >= cells.columns || y >= cells.rows) continue
+      const at = y * cells.columns + x
+      saved.push([at, cells.chars[at] ?? 32, cells.styles[at] ?? 0, cells.widths[at] ?? 1])
+    }
+  return () => {
+    for (const [at, ch, style, width] of saved) {
+      cells.chars[at] = ch
+      cells.styles[at] = style
+      cells.widths[at] = width
+    }
+  }
+}
+
 /** Give every cell of a rect (inside the clip) this style, keeping its character: tui's fields draw in the terminal's
  * own colours, and this puts them on the field's. */
 function restyle(frame: Frame, rect: Rect, style: number) {
@@ -88,9 +107,15 @@ export function textBox(frame: Frame, id: string, rect: Rect, value: string, onC
   Textarea.Root(
     frame,
     { id, label: o.label, value, placeholder: o.placeholder, onValueChange: (v) => onChange(v), onSubmit: o.onSubmit ? (v) => o.onSubmit!(v) : undefined },
-    // (only the rows inside the clip: half scrolled away, it's a shorter box that keeps its cursor in view, never
-    // words written over the buttons beside it)
-    (root) => Textarea.Field(root, (shown && clip.cut(inner)) || { x: 0, y: 0, columns: 0, rows: 0 }),
+    // Half scrolled away, it keeps its own place (so the rows in view show the lines that belong there), and what tui
+    // writes outside the clip is put back as it was: never words over the step's title or the buttons under it.
+    (root) => {
+      if (!shown) return Textarea.Field(root, { x: 0, y: 0, columns: 0, rows: 0 })
+      const keep = outside(frame, inner)
+      Textarea.Field(root, inner)
+      keep()
+      if (frame.cursor && !clip.has(frame.cursor.x, frame.cursor.y)) frame.cursor = null // (its row is scrolled away)
+    },
   )
   placed.set(focusedId, rect)
   restyle(frame, inner, frame.styles.style({ fg: (value ? DASH.text : DASH.faint) as Hex, bg }))

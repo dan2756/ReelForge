@@ -6,7 +6,7 @@ import { definePrimitive, matchesShortcut, type Frame, type PrimitiveContext, ty
 import { cellLen, wrappedRows, type Segs } from "../lib/styled.ts"
 import { DASH, PICKED, hex, mix, rgbOf } from "../theme.ts"
 import { clip, fillRect, put } from "./clip.ts"
-import { button, control, isPress, placed, resetControls, segs, withWheel } from "./control.ts"
+import { button, control, currentWheel, isPress, placed, resetControls, segs, withWheel } from "./control.ts"
 import { resetFields } from "./fields.ts"
 import { resetLists } from "./lists.ts"
 import { picture, shown } from "./pixels.ts"
@@ -283,17 +283,21 @@ export function scroller(frame: Frame, id: string, rect: Rect, total: number, bo
   const room = over ? rect.columns - 1 : rect.columns
   const max = Math.max(0, total - rect.rows)
   let offset = Math.min(offsets.get(id) ?? 0, max)
+  /** Scroll to `to`: true when the view moved. */
   const scroll = (to: number) => {
     const next = Math.max(0, Math.min(max, to))
-    if (next !== offset) offsets.set(id, next)
+    if (next === offset) return false
+    offsets.set(id, next)
     return true
   }
   // the wheel anywhere over the view, and over the controls in it that don't scroll themselves (with nothing to
   // scroll, it does nothing: never an arrow key for what's under it)
+  // ... and at its end (or with nothing to scroll) it goes on to the view round this one
+  const outer = currentWheel()
   const wheel = (key: Key) => {
     const a = key.mouse?.action
     if (a !== "scroll-up" && a !== "scroll-down") return false
-    return over ? scroll(offset + (a === "scroll-up" ? -3 : 3)) : true
+    return (over && scroll(offset + (a === "scroll-up" ? -3 : 3))) || (outer ? outer(key) : true)
   }
   if (over) control(frame, `${id}:wheel`, rect, { focusable: false, mouse: wheel }, () => {})
   const content = { x: rect.x, y: rect.y - offset, columns: room, rows: Math.max(total, rect.rows) }
@@ -335,11 +339,23 @@ export function scroller(frame: Frame, id: string, rect: Rect, total: number, bo
 /** Page Up / Page Down for the views that scroll, newest first: the window sends those keys here. */
 export const pages = new Map<string, (key: Key) => boolean>()
 
+/** The maps the window's parts keep between frames (what the pointer is over on a chart), emptied for each new window. */
+const windowMaps: Map<unknown, unknown>[] = []
+
+/** A map a part of the window keeps between frames, which starts empty in each new window. */
+export function windowMap<K, V>(): Map<K, V> {
+  const map = new Map<K, V>()
+  windowMaps.push(map as Map<unknown, unknown>)
+  return map
+}
+
 /** A new window starts every view that scrolls at its top, and every table, list and field as new. */
 export function resetScrolls() {
   offsets.clear()
   lastFocus.clear()
   pages.clear()
+  within.clear()
+  for (const map of windowMaps) map.clear()
   resetLists()
   resetFields()
   resetControls()

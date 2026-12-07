@@ -211,8 +211,10 @@ export function table(frame: Frame, id: string, rect: Rect, data: TableData | un
         const m = key.mouse
         if (!m) return false
         if (m.action === "scroll-up" || m.action === "scroll-down") {
-          offsets.set(id, Math.max(0, Math.min(rows.length - shown, offset + (m.action === "scroll-up" ? -3 : 3))))
-          return true
+          // (one that can't move that way leaves the wheel to the view round it)
+          const next = Math.max(0, Math.min(Math.max(0, rows.length - shown), offset + (m.action === "scroll-up" ? -3 : 3)))
+          offsets.set(id, next)
+          return next !== offset
         }
         if (!isPress(key)) return false
         const row = rows[offset + m.y - body.y]
@@ -335,8 +337,9 @@ export function optionList(frame: Frame, id: string, rect: Rect, items: Option[]
         const m = key.mouse
         if (!m) return false
         if (m.action === "scroll-up" || m.action === "scroll-down") {
-          offsets.set(id, Math.max(0, Math.min(Math.max(0, total - rect.rows), offset + (m.action === "scroll-up" ? -3 : 3))))
-          return true
+          const next = Math.max(0, Math.min(Math.max(0, total - rect.rows), offset + (m.action === "scroll-up" ? -3 : 3)))
+          offsets.set(id, next)
+          return next !== offset
         }
         if (!isPress(key)) return false
         const i = at(m.y)

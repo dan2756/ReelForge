@@ -9,7 +9,7 @@ import { clip, put } from "../kit/clip.ts"
 import { hovered, segs, lines as drawLines } from "../kit/control.ts"
 import { table } from "../kit/lists.ts"
 import { progress } from "../kit/motion.ts"
-import { panel, reading, scroller } from "../kit/panel.ts"
+import { panel, reading, scroller, windowMap } from "../kit/panel.ts"
 import { digitsCells, hasDigits, picture, PANEL, WHITE } from "../kit/pixels.ts"
 import { clockLabels } from "../lib/chart.ts"
 import { fit } from "../lib/fit.ts"
@@ -77,6 +77,8 @@ export function overview(frame: Frame, rect: Rect, s: DashState) {
     top(frame, { ...c, y, rows: 16 }, s)
     y += 17
     latest(frame, { ...c, y, rows: 11 }, s)
+    const strip = { ...c, y: c.y + TILE_ROWS + 1, rows: badgeRows }
+    if (badgeRows && hovered(frame, strip)) badgesHow(frame, strip, s.init.badges_how)
   })
 }
 
@@ -226,7 +228,7 @@ function trends(frame: Frame, rect: Rect, s: DashState, only?: "views" | "small"
   }
 }
 
-const pointedAt = new Map<string, number | null>()
+const pointedAt = windowMap<string, number | null>() // (each window its own)
 
 /** One chart: its title (the numbers that matter, or the bucket under the pointer's), chips at its right, a key under
  * it, and the areas of what each platform gained per bucket, stacked. */

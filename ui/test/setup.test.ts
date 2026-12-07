@@ -109,6 +109,29 @@ describe("onboarding", () => {
     expect(h.text()).toContain("2/8  Your channel") // and not past it
   })
 
+  test("Next pressed while a change's answer is still on its way moves on, and the window keeps up", async () => {
+    const h = await setup("onboard", [140, 46], PREVIEW)
+    expect(await until(h, "1/8  You")).toBe(true)
+    // Next's answer is held back until the answer to a change typed after it has come in and been taken
+    const ask = h.bridge.ask.bind(h.bridge)
+    let release = () => {}
+    const held = new Promise<void>((resolve) => (release = resolve))
+    h.bridge.ask = (async (method: string, ...args: unknown[]) => {
+      const answer = await ask(method, ...args)
+      if (method === "onboard_next") await held
+      return answer
+    }) as typeof h.bridge.ask
+    const at = h.find("Next")!
+    h.app.click(at.x + 1, at.y) // Next: the Python side moves on to step 2 as it answers
+    await h.settle(300)
+    const field = h.find("Sam")! // the step's first field, still on screen
+    h.app.click(field.x + 3, field.y)
+    h.app.type("x") // a change: its answer makes the step on screen a new object
+    await h.settle(300)
+    release()
+    expect(await until(h, "2/8  Your channel")).toBe(true) // the window follows the Python side to step 2
+  })
+
   test("a different format brings its own suggestions", async () => {
     const h = await setup("onboard", [140, 46], PREVIEW)
     expect(await until(h, "1/8  You")).toBe(true)

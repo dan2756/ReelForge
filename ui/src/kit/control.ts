@@ -68,7 +68,7 @@ export function control(frame: Frame, id: string, rect: Rect, options: ControlOp
   // The wheel over a control that doesn't scroll itself scrolls the view it's in: left to tui, it would be an arrow
   // key for the control (the FAQ's cursor, a list of choices), and the page wouldn't move.
   const wheel = wheelHere
-  const mouse = (key: Key) => (options.mouse?.(key) ?? false) || (wheel !== null && isWheel(key) && wheel(key))
+  const mouse = (key: Key) => (options.mouse?.(key) ?? false) || (isWheel(key) && (wheel ? wheel(key) : true))
   Control.Root(frame, { id, label: options.label, keys: options.keys, mouse }, (root) => {
     const part = focusable ? Control.Face : Control.Still
     part(root, shown, (face) => {
@@ -80,6 +80,11 @@ export function control(frame: Frame, id: string, rect: Rect, options: ControlOp
 
 /** The wheel of the view that scrolls round what's being drawn now (scroller in panel.ts), or null. */
 let wheelHere: ((key: Key) => boolean) | null = null
+
+/** The wheel of the view round what's being drawn now, or null. */
+export function currentWheel(): ((key: Key) => boolean) | null {
+  return wheelHere
+}
 
 /** Draw with `wheel` as the wheel of the view round it. */
 export function withWheel<T>(wheel: (key: Key) => boolean, draw: () => T): T {
