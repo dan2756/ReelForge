@@ -5,12 +5,12 @@
 // refresh, n the notifications, p the profiles, ? the help, Esc closes the drawer, Tab moves between buttons and
 // fields, Ctrl+Q quits.
 
-import { matchesShortcut, type Frame, type Key, type Rect } from "tui"
+import { matchesShortcut, truncate, type Frame, type Key, type Rect } from "tui"
 import type { Bridge } from "../bridge.ts"
 import { clip, fillRect, put } from "../kit/clip.ts"
 import { button, buttonWidth, control, focusId, isPress, placed, segs, setRunner } from "../kit/control.ts"
-import { motionFrame, tween } from "../kit/motion.ts"
-import { drawToasts, pages, resetScrolls, toasts } from "../kit/panel.ts"
+import { cancelRedraw, motionFrame, progress } from "../kit/motion.ts"
+import { drawToasts, pages, resetScrolls, setQuitKey, toasts } from "../kit/panel.ts"
 import { picture } from "../kit/pixels.ts"
 import { fit } from "../lib/fit.ts"
 import { cellLen, segsLen, type Parts, type Segs } from "../lib/styled.ts"
@@ -46,6 +46,9 @@ const DRAW: Record<Tab, (frame: Frame, rect: Rect, s: DashState) => void> = {
 export class DashboardWindow {
   readonly state: DashState
   private offs: (() => void)[] = []
+  /** The open tab's place along the top, and the way the last switch went (for the tab's slide). */
+  private lastTab = -1
+  private slide = 1
 
   constructor(
     readonly bridge: Bridge,
@@ -84,20 +87,29 @@ export class DashboardWindow {
   close() {
     for (const off of this.offs) off()
     this.offs = []
+    this.state.close()
+    if (this.state.frame) cancelRedraw(this.state.frame)
   }
 
   view = (frame: Frame) => {
     const s = this.state
     s.frame = frame
     setRunner(s.run)
+    setQuitKey(() => s.quit(0))
     const { columns, rows } = frame.rect
     fillRect(frame, frame.rect, { bg: DASH.bg as Hex })
     header(frame, s)
     const aside = s.drawer && drawerBeside(columns) ? DRAWER_WIDTH + 1 : 0
     const body = { x: 1, y: 2, columns: Math.max(1, columns - 2 - aside), rows: Math.max(1, rows - 3) }
-    // the tab you open slides in a few columns from the side you moved towards
+    // the tab you open slides in a few columns from the side you moved towards (Publish, from the right, where its
+    // button is)
     const at = s.order.indexOf(s.tab)
-    const shift = Math.round(tween(frame, `tab:${s.tab}`, 0, { from: at >= 0 ? 3 : 4, ms: 220 }))
+    const here = at < 0 ? s.order.length : at
+    if (here !== this.lastTab) {
+      this.slide = here >= this.lastTab ? 1 : -1
+      this.lastTab = here
+    }
+    const shift = Math.round((1 - progress(frame, "tab-slide", s.tab, 220)) * 3) * this.slide
     clip.push(body)
     try {
       DRAW[s.tab](frame, { ...body, x: body.x + shift }, s)
@@ -174,6 +186,8 @@ export function beginFrame(frame: Frame) {
 interface HeaderFit {
   mark: boolean
   words: boolean
+  /** When the stats were read, beside Refresh (it goes only in the narrowest windows). */
+  when: boolean
   gap: number
   nameRoom: number
 }
@@ -184,22 +198,23 @@ function actionLabels(words: boolean): [string, string, string] {
 }
 
 /** The header's layout for a window `width` wide: the wordmark goes, then the words become signs, then the tabs come
- * closer together. Narrower still, the profile's name keeps up to 12 columns and the tabs slide so the open one shows
- * (tabWindow). */
-export function headerFit(width: number, name: string, tabsW: (gap: number) => number, right: (words: boolean) => number): HeaderFit {
+ * closer together, then when the stats were read goes. Narrower still, the profile's name keeps up to 12 columns and
+ * the tabs slide so the open one shows (tabWindow). */
+export function headerFit(width: number, name: string, tabsW: (gap: number) => number, right: (words: boolean, when: boolean) => number): HeaderFit {
   const markW = cellLen("ReelForge / ")
   const want = Math.min(cellLen(name), 16)
-  for (const [mark, words, gap] of [
-    [true, true, 3],
-    [true, false, 2],
-    [false, false, 2],
-    [false, false, 1],
-    [false, false, 0],
+  for (const [mark, words, gap, when] of [
+    [true, true, 3, true],
+    [true, false, 2, true],
+    [false, false, 2, true],
+    [false, false, 1, true],
+    [false, false, 0, true],
+    [false, false, 0, false],
   ] as const) {
-    const room = width - 2 - (mark ? markW : 0) - 5 - tabsW(gap) - 2 - right(words) - 1
-    if (room >= want) return { mark, words, gap, nameRoom: room }
+    const room = width - 2 - (mark ? markW : 0) - 5 - tabsW(gap) - 2 - right(words, when) - 1
+    if (room >= want) return { mark, words, when, gap, nameRoom: room }
   }
-  return { mark: false, words: false, gap: 1, nameRoom: Math.min(want, 12) }
+  return { mark: false, words: false, when: true, gap: 1, nameRoom: Math.min(want, 12) } // (the tabs slide: it keeps its few columns)
 }
 
 function header(frame: Frame, s: DashState) {
@@ -212,11 +227,14 @@ function header(frame: Frame, s: DashState) {
   const labels = s.order.map((t) => TAB_NAMES[t])
   const dot = (t: Tab) => (t === "updates" && update?.newer ? 2 : 0)
   const tabsW = (gap: number) => s.order.reduce((n, t, i) => n + cellLen(labels[i]!) + 2 + dot(t), 0) + gap * (labels.length - 1)
-  const when = refreshed ? (refreshed.reading ? "reading…" : /^0m ago$/.test(refreshed.ago) ? "just now" : refreshed.ago) : ""
+  // when the stats were read (amber while a read is under way: which platforms, in a wide header)
+  const whenFor = (words: boolean) =>
+    !refreshed ? "" : refreshed.reading ? (words && cellLen(refreshed.reading) <= 28 ? refreshed.reading : "reading…") : /^0m ago$/.test(refreshed.ago) ? (words ? "just now" : "now") : refreshed.ago
   const inboxW = unread ? 7 + cellLen(String(Math.min(unread, 99))) : 6
-  const right = (words: boolean) => {
+  const right = (words: boolean, withWhen: boolean) => {
+    const when = withWhen ? whenFor(words) : ""
     const [r, h, q] = actionLabels(words)
-    return buttonWidth(words ? "↑ Publish" : "Publish") + 2 + cellLen(r) + (words && when ? cellLen(when) + 1 : 0) + 2 + cellLen(h) + 2 + cellLen(q) + 2 + inboxW
+    return buttonWidth(words ? "↑ Publish" : "Publish") + 2 + cellLen(r) + (when ? cellLen(when) + 1 : 0) + 2 + cellLen(h) + 2 + cellLen(q) + 2 + inboxW
   }
   const f = headerFit(width, profile.name, tabsW, right)
   const y = 0
@@ -226,7 +244,7 @@ function header(frame: Frame, s: DashState) {
     x = put(frame, x, y, " / ", { fg: DASH.faint as Hex })
   }
   // the profile: its menu (p)
-  const name = cellLen(profile.name) > f.nameRoom ? profile.name.slice(0, Math.max(1, f.nameRoom - 1)) + "…" : profile.name
+  const name = truncate(profile.name, Math.max(2, f.nameRoom), "…") // (by the columns it takes: a CJK letter is two)
   const pw = cellLen(name) + 2 + (profile.elsewhere > 0 ? 2 : 0)
   const openMenu = (key: Key) => (isPress(key) ? (s.openProfiles(), true) : false)
   control(frame, "profile-button", { x, y, columns: pw, rows: 1 }, { keys: openMenu, mouse: openMenu, label: "Profiles" }, (focused, hover) => {
@@ -236,7 +254,8 @@ function header(frame: Frame, s: DashState) {
   })
   x += pw + 2
   // the tabs, the open one lit; narrow, they slide so the open one shows
-  const rightW = right(f.words)
+  const rightW = right(f.words, f.when)
+  const when = f.when ? whenFor(f.words) : ""
   const tabsRoom = width - x - rightW - 2
   const widths = s.order.map((t, i) => cellLen(labels[i]!) + 2 + dot(t))
   const open = s.order.indexOf(s.tab)
@@ -269,7 +288,7 @@ function header(frame: Frame, s: DashState) {
   const publishOpen = s.tab === "publish"
   rx = button(frame, "publish-button", rx, y, f.words ? "↑ Publish" : "Publish", () => s.setTab("publish"), { variant: publishOpen ? "good" : "default", accent: DASH.good }) + 2
   rx = action(frame, "refresh-button", rx, y, r, () => s.bridge.send("refresh", false))
-  if (f.words && when) rx = put(frame, rx + 1, y, when, { fg: (refreshed?.reading ? DASH.warn : DASH.faint) as Hex })
+  if (when) rx = put(frame, rx + 1, y, when, { fg: (refreshed?.reading ? DASH.warn : DASH.faint) as Hex })
   rx = action(frame, "help-button", rx + 2, y, h, () => s.set({ dialog: { kind: "help" } }))
   rx = action(frame, "quit-button", rx + 2, y, q, () => s.quit(0))
   rx += 2

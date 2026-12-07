@@ -30,7 +30,6 @@ const NAME = 12 // the columns a platform's name takes in the preview
 const CAPTION_MAX = 200 // characters the caption's box takes
 
 let drawnAt = -2 // the frame the tab was last drawn in
-const since = new Map<string, number>()
 
 export function publish(frame: Frame, rect: Rect, s: DashState) {
   // The preview of the form as it is, whenever the tab opens (another tab and back, or nothing picked yet). Not before
@@ -78,8 +77,7 @@ function files(frame: Frame, rect: Rect, s: DashState) {
   panel(frame, rect, {}, (inner) => {
     if (!view) {
       // (before the list has come: an empty list here would say "no videos yet")
-      if (!since.has("files")) since.set("files", frame.time)
-      return reading(frame, inner, "your videos", since.get("files")!)
+      return reading(frame, inner, "your videos", s.waiting("files", frame))
     }
     segs(frame, inner.x, inner.y, bright(view.heading), { width: inner.columns, base: DASH.faint, focus: "files-tools" })
     const list = { x: inner.x - 1, y: inner.y + 2, columns: inner.columns + 1, rows: inner.rows - 2 }

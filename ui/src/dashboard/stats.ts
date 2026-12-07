@@ -53,13 +53,11 @@ export function signed(n: number | null | undefined): string {
   return (r >= 0 ? "+" : "−") + Math.abs(r).toLocaleString("en-US")
 }
 
-const since = new Map<string, number>()
 
 export function stats(frame: Frame, rect: Rect, s: DashState) {
   const view = s.bridge.view<TotalsView>("totals")
   if (!view) {
-    if (!since.has("totals")) since.set("totals", frame.time)
-    return reading(frame, { ...rect, x: rect.x + 1, y: rect.y + 1 }, "your stats", since.get("totals")!)
+    return reading(frame, { ...rect, x: rect.x + 1, y: rect.y + 1 }, "your stats", s.waiting("totals", frame))
   }
   const side = rect.columns >= SIDE_BY_SIDE
   const beside = Math.min(Math.max(Math.round(rect.columns * 0.28), BREAKDOWN_WIDTH[0]), BREAKDOWN_WIDTH[1])

@@ -5,7 +5,8 @@
 import type { Frame, Rect } from "tui"
 import { button, segs } from "../kit/control.ts"
 import { markdownLines } from "../kit/markdown.ts"
-import { MASCOT, mascot, redrawIn, type MascotOptions } from "../kit/mascot.ts"
+import { MASCOT, mascot, type MascotOptions } from "../kit/mascot.ts"
+import { redrawIn } from "../kit/motion.ts"
 import { heading, panel, reading, scroller } from "../kit/panel.ts"
 import { picture } from "../kit/pixels.ts"
 import { wrapped, wrappedRows } from "../kit/prose.ts"
@@ -19,14 +20,12 @@ const BESIDE = 70
 /** The progress bar's width, at most. */
 const BAR = 60
 
-const since = new Map<string, number>()
 
 export function updates(frame: Frame, rect: Rect, s: DashState) {
   const u = s.bridge.view<UpdateView>("update")
   if (!u) {
     // (a clock that went back is another window's: it counts from now)
-    if (!since.has("update") || frame.time < since.get("update")!) since.set("update", frame.time)
-    return reading(frame, { x: rect.x + 1, y: rect.y + 1, columns: rect.columns - 2, rows: rect.rows - 1 }, "which version you have", since.get("update")!, "open another tab and come back")
+    return reading(frame, { x: rect.x + 1, y: rect.y + 1, columns: rect.columns - 2, rows: rect.rows - 1 }, "which version you have", s.waiting("update", frame), "open another tab and come back")
   }
   const step = s.bridge.view<UpdateStep>("update_step")
   // the mascot beside the panels when they keep 70 columns and he has his rows

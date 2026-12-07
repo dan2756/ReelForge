@@ -30,13 +30,11 @@ const SIDE_BY_SIDE = 140
 /** The right-hand column's width beside the charts. */
 const SIDE = 74
 
-const since = new Map<string, number>()
 
 export function overview(frame: Frame, rect: Rect, s: DashState) {
   const cards = s.bridge.view<{ cards: CardView[] }>("cards")
   if (!cards) {
-    if (!since.has("cards")) since.set("cards", frame.time)
-    return reading(frame, { ...rect, x: rect.x + 1, y: rect.y + 1 }, "your stats", since.get("cards")!)
+    return reading(frame, { ...rect, x: rect.x + 1, y: rect.y + 1 }, "your stats", s.waiting("cards", frame))
   }
   const badges = s.bridge.view<{ line: Parts }>("badges")
   const badgeRows = badges?.line?.length ? 3 : 0
@@ -108,11 +106,10 @@ function tile(frame: Frame, rect: Rect, s: DashState, card: CardView, pad: numbe
   const color = total ? BLUE : card.color
   const values = card.values
   const changes = card.changes ?? {}
-  const count = (k: string, delay: number) => {
+  // the numbers count up, each taking a little longer than the one above it, so they settle in turn
+  const count = (k: string, longer: number) => {
     const v = values?.[k]
-    if (v == null) return null
-    const p = progress(frame, `card:${card.id}:${k}`, "in", 900 + delay)
-    return v * (1 - (1 - p) ** 3)
+    return v == null ? null : v * progress(frame, `card:${card.id}:${k}`, "in", 900 + longer)
   }
   const shown = { followers: count("followers", 0), views: count("views", 60), likes: count("likes", 120) }
   const inner = rect.columns - 2 * pad

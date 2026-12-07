@@ -59,7 +59,7 @@ export type Dialog =
   | { kind: "uninstall"; data: import("./settings.ts").UninstallData }
   | { kind: "move_folder"; data: import("./settings.ts").MoveData }
 
-/** Moving between profiles (one for each channel), which the window does round this one (ui/src/root.tsx): show
+/** Moving between profiles (one for each channel), which the window does round this one (ui/src/root.ts): show
  * another profile (its own Python side starts, on this tab), or onboarding in the window, for a new profile or for
  * this one's settings. */
 export interface Nav {
@@ -118,7 +118,7 @@ export class DashState {
   picked: string | null = null // a card or account panel framed for a few seconds (a clicked notification)
   top: string | null = null // the highlighted row in Top performers
   video: string | null = null // ... on the Videos tab
-  videosApplied: unknown = null // the "videos" view whose row that tab has taken already (Videos.tsx)
+  videosApplied: unknown = null // the "videos" view whose row that tab has taken already (videos.ts)
   compareRow: string | null = null // ... in the Compare table
   note: string | null = null // the highlighted notification
   /** The frame the window is drawn in (app.ts gives it), and what had the keyboard when the drawer opened, to hand
@@ -173,6 +173,17 @@ export class DashState {
     this.set({ caption, tags })
     if (this.formSent.file) this.edits[this.formSent.file] = { from: this.formSent, caption, tags }
     this.bridge.send("form_changed", caption, tags)
+  }
+
+  /** When this window started waiting for each view it shows "Reading…" for (reading() in kit/panel.ts says so
+   * plainly once it has waited a while). Kept by the window: another profile's window starts its own clock. */
+  private waits = new Map<string, number>()
+
+  /** When this window began waiting for `view`: the first frame that asked. */
+  waiting(view: string, frame: Frame): number {
+    let at = this.waits.get(view)
+    if (at === undefined || frame.time < at) this.waits.set(view, (at = frame.time))
+    return at
   }
 
   /** Called whenever the state changes: the window draws again. */
@@ -232,6 +243,12 @@ export class DashState {
     if (this.pickTimer) clearTimeout(this.pickTimer)
     this.set({ picked: id })
     this.pickTimer = setTimeout(() => this.set({ picked: null }), 4000)
+  }
+
+  /** The window is going (another profile's takes its place): nothing of its own is left to fire. */
+  close() {
+    if (this.pickTimer) clearTimeout(this.pickTimer)
+    this.pickTimer = null
   }
 
   /** The highlighted video on the tab you're looking at ("<platform>|<post id>"). */

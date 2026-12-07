@@ -2,18 +2,18 @@
 // its corners cut a pixel, on the black of the window; a dialog is the overlay tone over everything, with the window
 // dimmed behind it; pop-ups stack at the top right and go by themselves.
 
-import { definePrimitive, type Frame, type PrimitiveContext, type Key, type Rect, type RootProps } from "tui"
+import { definePrimitive, matchesShortcut, type Frame, type PrimitiveContext, type Key, type Rect, type RootProps } from "tui"
 import { cellLen, wrappedRows, type Segs } from "../lib/styled.ts"
 import { DASH, PICKED, hex, mix, rgbOf } from "../theme.ts"
 import { clip, fillRect, put } from "./clip.ts"
-import { button, control, isPress, placed, segs } from "./control.ts"
+import { button, control, isPress, placed, resetControls, segs } from "./control.ts"
+import { resetFields } from "./fields.ts"
+import { resetLists } from "./lists.ts"
 import { picture, shown } from "./pixels.ts"
-import { tween } from "./motion.ts"
+import { redrawIn, tween } from "./motion.ts"
 
 type Hex = `#${string}`
 
-export const PANEL_HEX = DASH.surface
-export const PANEL_RGB = rgbOf(DASH.surface)
 
 export interface PanelOptions {
   /** Pixels drawn on the panel before it's written to the screen: a curve, bars, big numbers. */
@@ -68,7 +68,7 @@ export function reading(frame: Frame, rect: Rect, what: string, since: number, a
   // (again: what reads this part again; r reads the stats, not the notifications or the version)
   const width = Math.min(rect.columns, clip.rect.x + clip.rect.columns - rect.x) // (never past the clip's edge)
   if (late) para(frame, rect.x, rect.y + 1, width, `This is taking a while. If nothing comes, ${again}, or close ReelForge and run reelforge doctor.`, { fg: DASH.faint })
-  else frame.animate()
+  else redrawIn(frame, READING.lateMs - (frame.time - since)) // one redraw when it's late, not 60 a second till then
 }
 export const READING = { lateMs: 10_000 }
 
@@ -93,8 +93,12 @@ export function wrapText(text: string, width: number): string[] {
         if (line.trim()) out.push(line)
         let rest = word
         while (cellLen(rest) > room) {
-          out.push(rest.slice(0, room))
-          rest = rest.slice(room)
+          // a word wider than a line, broken by the columns its letters take (a CJK letter is two)
+          const chars = [...rest]
+          let piece = chars.shift() ?? ""
+          while (chars.length && cellLen(piece + chars[0]) <= room) piece += chars.shift()
+          out.push(piece)
+          rest = chars.join("")
         }
         line = rest
       }
@@ -107,6 +111,12 @@ export function wrapText(text: string, width: number): string[] {
 export { wrappedRows }
 
 // ---------------------------------------------------------------- dialogs
+
+/** What Ctrl+Q does inside a dialog (the window's own keys don't reach in there): the window says. */
+let quitKey: () => void = () => {}
+export function setQuitKey(quit: () => void) {
+  quitKey = quit
+}
 
 interface ModalProps extends RootProps {
   onClose: () => void
@@ -124,6 +134,11 @@ const Modal = definePrimitive({
       keys: (key: Key, part) => {
         if (key.name === "escape" && part.props.dismissible !== false) {
           part.props.onClose()
+          return true
+        }
+        // Ctrl+Q quits from inside a dialog too, as it does anywhere in the window
+        if (matchesShortcut(key, "ctrl+q") || matchesShortcut(key, "ctrl+c")) {
+          quitKey()
           return true
         }
         // (nothing behind a dialog takes keys, the window's own included: Page Up and Page Down scroll what scrolls in
@@ -308,11 +323,14 @@ export function scroller(frame: Frame, id: string, rect: Rect, total: number, bo
 /** Page Up / Page Down for the views that scroll, newest first: the window sends those keys here. */
 export const pages = new Map<string, (key: Key) => boolean>()
 
-/** A new window starts every view that scrolls at its top. */
+/** A new window starts every view that scrolls at its top, and every table, list and field as new. */
 export function resetScrolls() {
   offsets.clear()
   lastFocus.clear()
   pages.clear()
+  resetLists()
+  resetFields()
+  resetControls()
 }
 
 export function scrollTo(id: string, offset: number) {
@@ -342,6 +360,8 @@ class Toasts {
   list: Shown[] = []
   private next = 1
   private redraw: () => void = () => {}
+  /** When each one goes by itself. */
+  private timers = new Map<number, ReturnType<typeof setTimeout>>()
 
   bind(redraw: () => void) {
     this.redraw = redraw
@@ -351,16 +371,22 @@ class Toasts {
     const id = this.next++
     this.list = [...this.list.slice(-3), { ...t, id, at: Date.now() }]
     const ms = (t.timeout ?? 5) * 1000
-    setTimeout(() => this.remove(id), ms)
+    this.timers.set(id, setTimeout(() => this.remove(id), ms))
+    // (one pushed out by a newer one goes now, with its timer)
+    for (const [old, timer] of this.timers) if (!this.list.some((x) => x.id === old)) (clearTimeout(timer), this.timers.delete(old))
     this.redraw()
   }
 
   remove(id: number) {
+    clearTimeout(this.timers.get(id))
+    this.timers.delete(id)
     this.list = this.list.filter((t) => t.id !== id)
     this.redraw()
   }
 
   clear() {
+    for (const timer of this.timers.values()) clearTimeout(timer)
+    this.timers.clear()
     this.list = []
   }
 }

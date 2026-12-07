@@ -154,7 +154,10 @@ export class Root implements Screen {
     beginFrame(frame)
     // Nothing has the keyboard until Tab (or a click) gives it to something: tui hands it to the first control drawn,
     // so the first one drawn is this, which takes no keys and shows nowhere.
-    control(frame, "nowhere", { x: 0, y: 0, columns: 0, rows: 0 }, { keys: () => false }, () => {})
+    // It's drawn only while it has the keyboard (at the start, and after Esc leaves a field), so Tab goes from it to the
+    // first control and never comes back round to it: Tab always lands on something you can see.
+    if (frame.focused === "" || frame.focused === "nowhere/face")
+      control(frame, "nowhere", { x: 0, y: 0, columns: 0, rows: 0 }, { keys: () => false }, () => {})
     this.screen.view(frame)
   }
 

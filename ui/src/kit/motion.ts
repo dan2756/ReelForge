@@ -50,7 +50,26 @@ export function progress(frame: Frame, name: string, key: unknown, ms = 600, eas
   return m.t.update(frame)
 }
 
-/** An ease that starts fast and settles: what the numbers counting up use. */
-export function outExpo(t: number): number {
-  return t >= 1 ? 1 : 1 - 2 ** (-10 * t)
+/** The redraw each window (its frame) has asked for, and when it's due. */
+const wakes = new WeakMap<Frame, { timer: ReturnType<typeof setTimeout>; due: number }>()
+
+/** Asks for one redraw `ms` from now (or sooner, if one is already due sooner): what changes at a moment, or a few
+ * times a second, without keeping the window drawing 60 times a second. */
+export function redrawIn(frame: Frame, ms: number) {
+  const at = performance.now() + Math.max(16, ms)
+  const pending = wakes.get(frame)
+  if (pending && pending.due <= at) return
+  if (pending) clearTimeout(pending.timer)
+  const timer = setTimeout(() => {
+    wakes.delete(frame)
+    frame.redraw()
+  }, at - performance.now())
+  wakes.set(frame, { timer, due: at })
+}
+
+/** Drop a window's pending redraw (it's closing). */
+export function cancelRedraw(frame: Frame) {
+  const pending = wakes.get(frame)
+  if (pending) clearTimeout(pending.timer)
+  wakes.delete(frame)
 }

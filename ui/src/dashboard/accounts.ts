@@ -32,14 +32,12 @@ const SCROLL_ROWS = ROW_ROWS + 6
 const HANDLE_MIN = 22
 const HANDLE_MAX = 40
 
-const since = new Map<string, number>()
 
 export function accounts(frame: Frame, rect: Rect, s: DashState) {
   const view = s.bridge.view<AccountsView>("accounts")
   if (!view) {
     // (a clock that went back is another window's: it counts from now)
-    if (!since.has("accounts") || frame.time < since.get("accounts")!) since.set("accounts", frame.time)
-    return reading(frame, { x: rect.x + 1, y: rect.y + 1, columns: rect.columns - 2, rows: rect.rows - 1 }, "your accounts", since.get("accounts")!)
+    return reading(frame, { x: rect.x + 1, y: rect.y + 1, columns: rect.columns - 2, rows: rect.rows - 1 }, "your accounts", s.waiting("accounts", frame))
   }
   // The extension's line, in your own ReelForge once it's known how the extension is (the demo doesn't use it).
   const ext = s.init.demo ? undefined : s.bridge.view<ExtensionView>("extension")

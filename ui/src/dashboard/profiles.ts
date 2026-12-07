@@ -124,6 +124,7 @@ export function profilesDialog(frame: Frame, s: DashState, data: ProfilesMenu, c
     else if (key.name === "delete" || key.name === "backspace") run(items[index], true)
     else if (key.name === "char" && /^[1-9]$/.test(key.text) && Number(key.text) <= data.rows.length) run(items[Number(key.text) - 1])
     else if (key.name === "char" && key.text === "p") close()
+    else if (key.name === "pageup" || key.name === "pagedown") return true // (the menu doesn't scroll, and the tab under it mustn't)
     else return false
     return true
   }
@@ -154,7 +155,7 @@ export function profilesDialog(frame: Frame, s: DashState, data: ProfilesMenu, c
         // a profile's row: a click opens it, or deletes it on its Delete
         data.rows.forEach((row, i) => {
           const rowRect = { x, y, columns: width, rows: 1 }
-          const removeAt = !row.current && !row.main ? width - 6 : -1
+          const removeAt = !row.current && !row.main ? width - cellLen(" Delete ") : -1 // the whole pill
           const mouse = (key: Key) => {
             const m = key.mouse
             if (!m) return false

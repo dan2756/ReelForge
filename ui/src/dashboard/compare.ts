@@ -40,17 +40,15 @@ interface EpisodesView {
   sort?: Segs
 }
 
-const since = new Map<string, number>()
 
 export function compare(frame: Frame, rect: Rect, s: DashState) {
   const episodes = s.bridge.view<EpisodesView>("episodes")
   const view = s.bridge.view<CompareView>("compare")
   if (!episodes || !view) {
-    if (!since.has("compare")) since.set("compare", frame.time)
-    return reading(frame, { ...rect, x: rect.x + 1, y: rect.y + 1 }, "your episodes", since.get("compare")!)
+    return reading(frame, { ...rect, x: rect.x + 1, y: rect.y + 1 }, "your episodes", s.waiting("compare", frame))
   }
   const grow = progress(frame, "compare:grow", episodes.selected, 700)
-  if (frame.rect.columns < SIDE_BY_SIDE) {
+  if (rect.columns < SIDE_BY_SIDE) { // (the tab's own room: the drawer beside it takes some)
     const listRows = Math.min(STACKED_EPISODES, episodes.items.reduce((n, it) => n + it.lines.length, 0)) + 4
     scroller(frame, "tab:compare", rect, listRows + 1 + restRows(view, rect.columns - 1), (c) => {
       list(frame, { ...c, rows: listRows }, s, episodes)

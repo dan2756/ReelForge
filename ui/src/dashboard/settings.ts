@@ -124,7 +124,6 @@ function local(s: DashState): Local {
   return l
 }
 
-const since = new WeakMap<DashState, number>()
 
 /** A part of the tab: the rows it takes at the width it was laid out for, and what draws it there. */
 interface Part {
@@ -135,8 +134,7 @@ interface Part {
 export function settings(frame: Frame, rect: Rect, s: DashState) {
   const v = s.bridge.view<SettingsView>("settings")
   if (!v) {
-    if (!since.has(s)) since.set(s, frame.time)
-    return reading(frame, { ...rect, x: rect.x + 1, y: rect.y + 1 }, "your settings", since.get(s)!)
+    return reading(frame, { ...rect, x: rect.x + 1, y: rect.y + 1 }, "your settings", s.waiting("settings", frame))
   }
   const l = local(s)
   if (v.computer) {

@@ -276,7 +276,7 @@ export function apiDialog(frame: Frame, s: DashState, now: boolean | undefined, 
 
 // ---------------------------------------------------------------- the question before a post
 
-const STAYS_UP = 400 // ms the question stays after its yes was answered: longer than a double click takes
+export const STAYS_UP = 400 // ms the question stays after its yes was answered: longer than a double click takes
 
 interface ApiQuestion {
   privacy: string

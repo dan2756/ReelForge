@@ -2,7 +2,7 @@
 // they're drawn) and the mouse. Buttons, the chips in a line of styled text, switches and the like are all controls,
 // drawn the same way: by a function told whether the control has the keyboard and whether the pointer is over it.
 
-import { definePrimitive, type Color, type Frame, type PrimitiveContext, type Key, type Rect, type RootProps } from "tui"
+import { definePrimitive, truncate, type Color, type Frame, type PrimitiveContext, type Key, type Rect, type RootProps } from "tui"
 import { cellLen, parseStyle, type Action, type Seg, type Segs } from "../lib/styled.ts"
 import { DASH, along, mix } from "../theme.ts"
 import { clip, put } from "./clip.ts"
@@ -72,11 +72,6 @@ export function control(frame: Frame, id: string, rect: Rect, options: ControlOp
       draw(face.focused, hovered(frame, rect))
     })
   })
-}
-
-/** Whether the keyboard is on the control drawn with this id. */
-export function hasFocus(frame: Frame, id: string): boolean {
-  return frame.focused === focusId(id)
 }
 
 /** Give the keyboard to a control (it takes it when the window is next drawn). */
@@ -206,7 +201,7 @@ export function segs(frame: Frame, x: number, y: number, list: Segs | undefined,
       if (col >= right) return
       const text = s[0]
       const w = cellLen(text)
-      const shown = col + w > right ? text.slice(0, Math.max(0, right - col)) : text
+      const shown = col + w > right ? truncate(text, Math.max(0, right - col), "") : text // (by columns, never half a letter)
       const style = parseStyle(o.base && !s[1] ? o.base : s[1])
       const rect = { x: col, y, columns: Math.min(w, right - col), rows: 1 }
       const draw = (hot: boolean, keyboard: boolean) => {
@@ -292,4 +287,9 @@ export function lines(frame: Frame, x: number, y: number, list: Segs | undefined
   }
   if (current.length || row === y) flush()
   return row
+}
+
+/** A new window starts with nothing remembered here. */
+export function resetControls() {
+  chipAt.clear()
 }

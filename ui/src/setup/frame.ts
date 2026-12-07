@@ -12,9 +12,9 @@ import { fillRect, put } from "../kit/clip.ts"
 import { button, buttonWidth, segs, type Variant } from "../kit/control.ts"
 import { MASCOT, mascot, type MascotOptions } from "../kit/mascot.ts"
 import { progress } from "../kit/motion.ts"
-import { picture } from "../kit/pixels.ts"
+import { picture, shown } from "../kit/pixels.ts"
 import { cellLen, lines as splitLines, segsLen, type Segs } from "../lib/styled.ts"
-import { along, DASH, EMBER, hex, mix, rgbOf } from "../theme.ts"
+import { along, DASH, EMBER, mix, rgbOf } from "../theme.ts"
 import type { SetupInit } from "./app.ts"
 
 type Hex = `#${string}`
@@ -28,16 +28,6 @@ const RED_SHADE = ["#ff3b52", "#e8213a", "#b8102a"]
 
 /** Columns kept clear down each side of the window. */
 export const SIDE = 4
-
-/** A colour as the picture's cells show it, at 32 levels a channel (tui's packed styles). */
-function shown(color: string): string {
-  const level = (v: number) => {
-    const l = Math.min(31, Math.floor((v * 31) / 255 + 0.5))
-    return (l << 3) | (l >> 2)
-  }
-  const c = rgbOf(color)
-  return hex((level((c >> 16) & 255) << 16) | (level((c >> 8) & 255) << 8) | level(c & 255))
-}
 
 /** The panels' colour as their pixels show it: the words on a panel sit on exactly that, with no seam round them. */
 export const SURFACE = shown(DASH.surface)

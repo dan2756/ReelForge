@@ -61,16 +61,10 @@ export const DASH: Theme = {
   overlay: "#121212",
 }
 
-/** First-time setup: the window's own black, the logo's red on its main buttons and the step you're on. */
-export const SETUP: Theme = { ...DASH }
-
 export const PICKED = "#ffb224" // the edge round what a clicked notification is about
-export const BELL = "#ededed"
 export const MARK = "#ffb224"
-export const TYPICAL = "#ffb224"
 export const WHITE = "#ffffff"
 export const BLUE = "#52a8ff"
-export const TEAL = "#0ac7b4"
 
 /** The platforms' own colours (the Python side has its own idea of YouTube's red: see RESTYLE). */
 export const PLATFORM: Record<string, string> = {

@@ -12,6 +12,7 @@
 import type { Frame, Rect } from "tui"
 import { rgbOf } from "../theme.ts"
 import { clip } from "./clip.ts"
+import { redrawIn } from "./motion.ts"
 import { ANIMATIONS, CHARS, FRAMES, MASCOT_HEIGHT, MASCOT_WIDTH, PALETTE, ROWS, type MascotAnimation } from "./mascot-frames.ts"
 import { picture } from "./pixels.ts"
 
@@ -22,8 +23,6 @@ export { ANIMATIONS, type MascotAnimation } from "./mascot-frames.ts"
 export type MascotFit = "canvas" | "animation"
 
 /** Every animation's name, in the order the GIFs are listed. */
-export const MASCOT_ANIMATIONS = Object.keys(ANIMATIONS) as MascotAnimation[]
-
 const FULL = { x: 0, y: 0, width: MASCOT_WIDTH, height: MASCOT_HEIGHT }
 
 // The frames decoded once: one palette index per pixel, 0 meaning transparent.
@@ -165,23 +164,6 @@ function paint(frame: Frame, x: number, y: number, animation: MascotAnimation, i
       }
     }
   }
-}
-
-/** The redraw each window (its frame) has asked for, and when it's due. */
-const wakes = new WeakMap<Frame, { timer: ReturnType<typeof setTimeout>; due: number }>()
-
-/** Asks for one redraw `ms` from now (or sooner, if one is already due sooner): what moves at a few frames a second
- * without keeping the window drawing 60 a second. */
-export function redrawIn(frame: Frame, ms: number) {
-  const at = performance.now() + Math.max(16, ms)
-  const pending = wakes.get(frame)
-  if (pending && pending.due <= at) return
-  if (pending) clearTimeout(pending.timer)
-  const timer = setTimeout(() => {
-    wakes.delete(frame)
-    frame.redraw()
-  }, at - performance.now())
-  wakes.set(frame, { timer, due: at })
 }
 
 /** Where there's nothing yet: the mascot asleep in the middle of `rect`, over what it says, when the space has room

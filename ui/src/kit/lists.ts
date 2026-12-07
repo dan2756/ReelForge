@@ -68,7 +68,7 @@ export function stretched(columns: Column[], width: number, key: string, hold?: 
 }
 
 const offsets = new Map<string, number>()
-const headAt = new Map<string, number>()
+const headAt = new Map<string, string>() // the heading the keyboard is on, by its column's key
 const following = new Map<string, string | null>() // the option each list last brought into view
 
 function move(key: Key, index: number, count: number, page: number): number | null {
@@ -97,6 +97,13 @@ function follow(offset: number, index: number, shown: number, total: number): nu
   return Math.max(0, Math.min(o, Math.max(0, total - shown)))
 }
 
+/** A new window starts every table and list at its top. */
+export function resetLists() {
+  offsets.clear()
+  headAt.clear()
+  following.clear()
+}
+
 export interface TableOptions {
   selected?: string | null
   onSelect?: (key: string | null) => void
@@ -120,8 +127,8 @@ export function table(frame: Frame, id: string, rect: Rect, data: TableData | un
   offsets.set(id, offset)
   const over = rows.length > shown
   const width = rect.columns - (over ? 1 : 0)
-  const heads = headAt.get(id)
-  const cols = stretched(data.columns, width, o.stretch ?? "title", heads !== undefined ? data.columns[heads]?.key : null)
+  const cols = stretched(data.columns, width, o.stretch ?? "title", headAt.get(id) ?? null)
+  const headIndex = () => Math.max(0, cols.findIndex((c) => c.key === headAt.get(id)))
   // the headings: each one sorts by its column
   const headRect = { x: rect.x, y: rect.y, columns: rect.columns, rows: 1 }
   const sortable = Boolean(o.onSort)
@@ -140,9 +147,10 @@ export function table(frame: Frame, id: string, rect: Rect, data: TableData | un
     {
       focusable: sortable,
       keys: (key) => {
-        const at = headAt.get(id) ?? 0
+        const at = headIndex()
         if (key.name === "left" || key.name === "right") {
-          headAt.set(id, Math.max(0, Math.min(cols.length - 1, at + (key.name === "left" ? -1 : 1))))
+          const next = cols[Math.max(0, Math.min(cols.length - 1, at + (key.name === "left" ? -1 : 1)))]
+          if (next) headAt.set(id, next.key)
           return true
         }
         if (isPress(key) && cols[at]) {
@@ -160,11 +168,11 @@ export function table(frame: Frame, id: string, rect: Rect, data: TableData | un
     },
     (focused) => {
       if (!focused) headAt.delete(id)
-      const at = headAt.get(id)
+      const at = headIndex()
       cols.forEach((c, i) => {
         const [x] = where[i]!
         const label = pad(c.label, c.width, c.right)
-        const keyboard = focused && i === (at ?? 0)
+        const keyboard = focused && i === at
         const base = keyboard ? `bold underline ${DASH.focus} on ${DASH.raised}` : `bold ${DASH.muted}`
         segs(frame, x, rect.y, label.map((s) => [s[0], keyboard ? base : s[1] ? `bold ${s[1]}` : base]), { width: c.width })
       })
@@ -297,13 +305,17 @@ export function optionList(frame: Frame, id: string, rect: Rect, items: Option[]
     rect,
     {
       keys: (key) => {
-        const i = move(key, Math.max(index, 0), items.length, 3)
+        let i = move(key, Math.max(index, 0), items.length, 3)
         if (i !== null) {
+          // past the ones that can't be picked, the way the keys went (or back, at an end)
+          const step = i < index || key.name === "home" ? (key.name === "home" ? 1 : -1) : 1
+          while (items[i]?.disabled && items[i + step]) i += step
+          while (items[i]?.disabled && items[i - step]) i -= step
           const it = items[i]
-          if (it) o.onSelect?.(it.id)
+          if (it && !it.disabled) o.onSelect?.(it.id)
           return true
         }
-        if (isPress(key) && o.selected) {
+        if (isPress(key) && o.selected && !items.find((it) => it.id === o.selected)?.disabled) {
           o.onActivate?.(o.selected)
           return true
         }

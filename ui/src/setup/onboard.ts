@@ -116,8 +116,10 @@ export class Onboard {
     this.raws = { ...this.raws, [key]: value }
     this.errors = { ...this.errors, [key]: "" }
     this.s.redraw()
+    const asked = this.step?.key
     const res = await this.s.bridge.ask<{ fields: Field[] } | null>("onboard_change", key, value)
-    if (!res || !this.step) return
+    // (Next or Back pressed meanwhile: the answer is about a step that's gone, and its fields aren't this one's)
+    if (!res || !this.step || this.step.key !== asked) return
     this.step = { ...this.step, fields: res.fields }
     // A new format brings its own suggestions for the questions you haven't typed in.
     if (key === "format") {

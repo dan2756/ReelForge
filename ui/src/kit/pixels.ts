@@ -14,7 +14,6 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 /** The panels' ground, and the raised tone of a read-out on them. */
 export const PANEL = 0x080808
-export const RAISED = 0x1f1f1f
 export const TRACK = 0x1f1f1f
 export const WHITE = 0xffffff
 
@@ -214,7 +213,12 @@ class Picture {
           this.dot(left + x, y, color, Math.min(0.96, alpha) * share)
         }
       }
-      if (this.edgeCount < this.edgeX.length) {
+      // A line in the lower half of its cell, under a pixel of another colour (a grid line), keeps the plain half
+      // pixels: the fine edge would draw the whole cell on one colour, and the grid line would vanish there or swell
+      // to the cell's full height.
+      const cellTop = Math.floor(line / 2) * 2
+      const mixed = Math.floor(line) > cellTop && this.at(left + x, cellTop) !== above
+      if (!mixed && this.edgeCount < this.edgeX.length) {
         const i = this.edgeCount++
         this.edgeX[i] = left + x
         this.edgeY[i] = line
@@ -227,7 +231,10 @@ class Picture {
   /** Writes the picture's pixels in a rect of cells to the frame (inside the clip), then the curves' fine edges there. */
   flush(frame: Frame, rect: Rect) {
     const r = clip.cut(rect)
-    if (!r) return
+    if (!r) {
+      this.edgeCount = 0
+      return
+    }
     for (let row = r.y; row < r.y + r.rows; row++) {
       for (let column = r.x; column < r.x + r.columns; column++) {
         const at = row * 2 * this.across + column
@@ -243,8 +250,9 @@ class Picture {
         setCell(frame.cells, column, row, UPPER, style)
       }
     }
-    // the curves' edges inside it: a block an eighth of a cell fine, on what's above it
-    let kept = 0
+    // the curves' edges inside it: a block an eighth of a cell fine, on what's above it. They're the curves drawn for
+    // this rect; any outside it (a line at the plot's very foot, a part scrolled away) are dropped, never left for the
+    // next part's flush to draw into its panel.
     for (let i = 0; i < this.edgeCount; i++) {
       const x = this.edgeX[i] ?? 0
       const y = (this.edgeY[i] ?? 0) / 2
@@ -252,18 +260,10 @@ class Picture {
       const filled = Math.round((1 - (y - cellRow)) * 8)
       // a line at the very bottom of a cell fills the one below instead
       const row = filled > 0 ? cellRow : cellRow + 1
-      if (x >= r.x && x < r.x + r.columns && row >= r.y && row < r.y + r.rows) {
+      if (x >= r.x && x < r.x + r.columns && row >= r.y && row < r.y + r.rows)
         setCell(frame.cells, x, row, UPPER + (filled > 0 ? filled : 8), frame.styles.rgb(this.edgeColor[i] ?? 0, this.edgeAbove[i] ?? 0))
-      } else {
-        // not this rect's: kept for the rect that has it
-        this.edgeX[kept] = x
-        this.edgeY[kept] = this.edgeY[i] ?? 0
-        this.edgeColor[kept] = this.edgeColor[i] ?? 0
-        this.edgeAbove[kept] = this.edgeAbove[i] ?? 0
-        kept++
-      }
     }
-    this.edgeCount = kept
+    this.edgeCount = 0
   }
 
   /** A glyph on the picture's own colour at a cell: a marker, or a hairline. */

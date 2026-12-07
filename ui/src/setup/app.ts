@@ -7,8 +7,9 @@ import { matchesShortcut, type Frame, type Key, type Rect } from "tui"
 import type { Bridge } from "../bridge.ts"
 import { put } from "../kit/clip.ts"
 import { control, focus, focusId, isPress } from "../kit/control.ts"
-import { redrawIn, type MascotOptions } from "../kit/mascot.ts"
-import { drawToasts, modal, modalRoom, pages, panel, scroller, toasts, wrapText } from "../kit/panel.ts"
+import type { MascotOptions } from "../kit/mascot.ts"
+import { redrawIn } from "../kit/motion.ts"
+import { drawToasts, modal, modalRoom, pages, panel, resetScrolls, scroller, setQuitKey, toasts, wrapText } from "../kit/panel.ts"
 import { picture } from "../kit/pixels.ts"
 import { cellLen, type Segs } from "../lib/styled.ts"
 import type { Exit, Screen } from "../screen.ts"
@@ -79,6 +80,7 @@ export class SetupApp implements Screen {
     const s: SetupContext = { bridge, init, quit, redraw, go: (next) => this.go(next), chosen: [] }
     this.parts = { tools: new Tools(s), work: new Work(s), onboard: new Onboard(s), done: new Done(s) }
     toasts.bind(redraw)
+    resetScrolls()
     this.offs = [
       bridge.subscribe(redraw),
       bridge.on("toast", (t) => toasts.add(t)),
@@ -105,6 +107,7 @@ export class SetupApp implements Screen {
 
   view = (frame: Frame) => {
     this.frame = frame
+    setQuitKey(() => this.parts[this.step].escape()) // Ctrl+Q in a dialog asks to leave, as it does outside one
     this.parts[this.step].view(frame)
     drawToasts(frame, 2)
   }

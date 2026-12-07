@@ -28,7 +28,6 @@ const DETAIL_ROWS = 9
 /** Rows the table's panel takes at least besides its rows of chips: its padding, a gap, the headings and four rows. */
 const TABLE_ROWS = 8
 
-const since = new Map<string, number>()
 
 export function videos(frame: Frame, rect: Rect, s: DashState) {
   const view = s.bridge.view<TableView>("videos")
@@ -42,8 +41,7 @@ export function videos(frame: Frame, rect: Rect, s: DashState) {
     if (view.focus) focus(frame, "videos-table")
   }
   if (!view) {
-    if (!since.has("videos")) since.set("videos", frame.time)
-    return reading(frame, { ...rect, x: rect.x + 1, y: rect.y + 1 }, "your videos", since.get("videos")!)
+    return reading(frame, { ...rect, x: rect.x + 1, y: rect.y + 1 }, "your videos", s.waiting("videos", frame))
   }
   // Show, then Open post, Fix episode and Export CSV: on a second row where one can't hold them
   const hint = fitRows(view.hint ?? [], rect.columns - 4)

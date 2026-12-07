@@ -22,7 +22,7 @@ import { cellLen, lines as splitLines, plain, segsLen, type Parts, type Segs } f
 import { DASH } from "../theme.ts"
 import type { DashState, PostData } from "./state.ts"
 import type { ExtensionInstall, ExtensionView, FilesView, PlatformInfo, PostInfoPlatform, PostingRow, PostingView } from "./types.ts"
-import { apiLine, focusRow } from "./youtube_api.ts"
+import { apiLine, focusRow, STAYS_UP } from "./youtube_api.ts"
 
 type Hex = `#${string}`
 
@@ -373,8 +373,13 @@ export function postDialog(frame: Frame, s: DashState, data: PostData, close: ()
     redraw()
     // What it started and what it refused come back as the rows on the tab and as pop-ups. The video goes with the
     // yes: the Python side starts nothing when another one is picked by now.
+    const asked = s.dialog
     await s.bridge.ask("post_with_extension", chosen.map((p) => p.key), data.caption, data.tags, st.stop || !mayPress, chosen.filter((p) => p.again).map((p) => p.key), info.video.path, info.video.sha256)
-    if (s.dialog?.kind !== "post") return // (Esc closed it while the browser was opening)
+    // The answer comes as soon as the posts are handed over, and the second click of a double click a moment later,
+    // on the same spot. The question stays up for it, as YouTube's API question does: closed straight away, that
+    // click went to whatever is under Start on the Publish tab (a row's Cancel, or Open all 4 →).
+    await new Promise((resolve) => setTimeout(resolve, STAYS_UP))
+    if (s.dialog !== asked) return // (Esc closed it meanwhile)
     close()
     focusRow(s, chosen.map((p) => p.key))
   }

@@ -412,6 +412,28 @@ describe("Post…", () => {
     expect(posting(h).rows.map((r) => r.state)).toEqual(["cancelled", "queued", "queued", "queued"])
   })
 
+  test("a double click on Start is one yes, and its second click lands on the question", async () => {
+    // The answer to Start comes as soon as the posts are handed over, faster than a double click; closed straight
+    // away, the question let the second click through to whatever is under Start on the Publish tab.
+    const h = await kit({ extension: "on" }, [120, 30])
+    await clickText(h, "▐ Post… ▌", 3)
+    await until(h, () => asking(h))
+    const at = h.find("Start 4 posts")!
+    const answer = h.bridge.ask.bind(h.bridge)
+    let answered: Promise<unknown> = Promise.resolve()
+    h.bridge.ask = ((method: string, ...args: unknown[]) => (answered = answer(method, ...args))) as typeof h.bridge.ask
+    h.app.click(at.x + 2, at.y)
+    await answered
+    await h.settle(60)
+    expect(asking(h)).toBe(true) // still there for the second click
+    h.app.click(at.x + 2, at.y)
+    await until(h, () => state(h, "x") === "queued" && !asking(h))
+    await h.settle(800)
+    expect(posting(h).rows.map((r) => r.state)).toEqual(["queued", "queued", "queued", "queued"]) // none cancelled
+    expect(jobsMade()).toBe(4)
+    expect(listed("opened.txt").length).toBe(1) // one page, and Open all 4 → wasn't pressed
+  })
+
   test("a yes is to the file the question was about: one written over under its name since starts nothing", async () => {
     const h = await kit({ extension: "on" })
     await clickText(h, "clip.mp4", 2)

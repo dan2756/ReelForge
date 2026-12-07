@@ -207,3 +207,8 @@ export function toggle(frame: Frame, id: string, x: number, y: number, value: bo
   })
   return x + width
 }
+
+/** A new window starts with nothing remembered here. */
+export function resetFields() {
+  cursorAt.clear()
+}

@@ -1,0 +1,135 @@
+// The pieces the window is drawn with, on their own: writing inside the clip, the panels' colour, the big digits,
+// the curves' edges against a chart's grid, cutting text by the columns it takes, and how the header fits.
+
+import { describe, expect, test } from "bun:test"
+import { createTestApp, type Frame } from "tui"
+import { headerFit, tabWindow } from "../src/dashboard/app.ts"
+import { clip, put } from "../src/kit/clip.ts"
+import { segs } from "../src/kit/control.ts"
+import { stretched } from "../src/kit/lists.ts"
+import { wrapText } from "../src/kit/panel.ts"
+import { digitsCells, hasDigits, picture, shown } from "../src/kit/pixels.ts"
+import { cellLen } from "../src/lib/styled.ts"
+import { DASH } from "../src/theme.ts"
+
+/** A screen `columns` by `rows` drawn once by `draw`, inside a fresh clip and picture. */
+function drawn(columns: number, rows: number, draw: (frame: Frame) => void) {
+  return createTestApp({
+    columns,
+    rows,
+    view: (frame) => {
+      clip.reset(frame.rect, "#000000")
+      picture.begin(columns, rows)
+      draw(frame)
+    },
+  })
+}
+
+describe("put", () => {
+  test("keeps to the clip on every side, a whole character at a time", () => {
+    const app = drawn(20, 4, (frame) => {
+      clip.push({ x: 4, y: 1, columns: 6, rows: 2 })
+      put(frame, 2, 1, "abcdefghij") // starts left of the clip
+      put(frame, 4, 0, "above") // above it
+      put(frame, 4, 2, "漢字漢字") // wide characters: never half of one at the edge
+      put(frame, 4, 3, "below")
+      clip.pop()
+    })
+    const rows = app.screen()
+    expect(rows[0] ?? "").toBe("")
+    expect(rows[1]).toBe("    cdefgh")
+    expect(rows[2]).toBe("    漢字漢")
+    expect(rows[3] ?? "").toBe("")
+  })
+
+  test("text with no background of its own takes the ground it's on", () => {
+    const app = drawn(10, 1, (frame) => {
+      clip.push(frame.rect, "#123456")
+      put(frame, 0, 0, "hi", { fg: "#ffffff" })
+      clip.pop()
+    })
+    expect(app.cell(0, 0).bg).toBe("#123456")
+  })
+})
+
+describe("the pictures", () => {
+  test("a panel's colour is one its pixels show exactly, so the words on it sit on the same colour", () => {
+    expect(shown(DASH.surface)).toBe(DASH.surface)
+    expect(shown("#0a0a0a")).toBe("#080808") // (what #0a0a0a came out as: a faint box round every word)
+  })
+
+  test("the big digits: 3 pixels and a gap each, and the letters the numbers end in", () => {
+    expect(digitsCells("17.5K")).toBe(4 * 4 + 2 - 1)
+    expect(hasDigits("2,741,005")).toBe(true)
+    expect(hasDigits("1.2M")).toBe(true)
+    expect(hasDigits("n/a")).toBe(false)
+  })
+
+  test("a curve's fine edge never wipes out a grid line in its cell, nor puts one in the panel under it", () => {
+    const GRID = 0x333333
+    const app = drawn(8, 4, (frame) => {
+      picture.block(0, 0, 8, 8, 0x080808)
+      picture.block(0, 2, 8, 3, GRID) // a grid line: the upper half of row 1
+      for (let x = 0; x < 8; x++) picture.heights[x] = 3.4 // the curve's line in the lower half of the same row
+      picture.curve(0, 0, 8, 4, 0x52a8ff, 0.4)
+      picture.flush(frame, { x: 0, y: 0, columns: 8, rows: 2 })
+      // a later part, under the chart: nothing of the curve's is left to draw into it
+      picture.flush(frame, { x: 0, y: 2, columns: 8, rows: 2 })
+    })
+    for (let x = 0; x < 8; x++) {
+      const cell = app.cell(x, 1)
+      expect(cell.text).toBe("▀") // the plain half pixels: the grid line keeps its half of the cell
+      expect(cell.fg).toBe("#313131") // (the grid's grey, at the 32 levels a pixel's colour has)
+    }
+  })
+})
+
+describe("cutting and wrapping text by the columns it takes", () => {
+  test("a chip in a line is cut by columns, never mid-letter", () => {
+    const app = drawn(12, 1, (frame) => {
+      segs(frame, 0, 0, [["チャンネル名前", "#ffffff"]], { width: 7 })
+    })
+    expect(cellLen(app.screen()[0]!.trimEnd())).toBeLessThanOrEqual(7)
+  })
+
+  test("a word wider than a line breaks by the columns its letters take", () => {
+    const lines = wrapText("漢字漢字漢字", 5)
+    for (const line of lines) expect(cellLen(line)).toBeLessThanOrEqual(5)
+    expect(lines.join("")).toBe("漢字漢字漢字")
+  })
+})
+
+describe("the header", () => {
+  const tabs = [8, 6, 7, 5, 8, 8, 7]
+  const tabsW = (gap: number) => tabs.reduce((a, b) => a + b + 2, 0) + gap * (tabs.length - 1)
+  const right = (words: boolean, when: boolean) => (words ? 50 : 28) + (when ? 9 : 0)
+
+  test("a wide window has the wordmark, the words and when the stats were read", () => {
+    expect(headerFit(200, "Night Physics", tabsW, right)).toMatchObject({ mark: true, words: true, when: true })
+  })
+
+  test("narrower, the words become signs before the tabs come closer, and the name is never cut below 12", () => {
+    const f = headerFit(100, "A channel with a very long name", tabsW, right)
+    expect(f.words).toBe(false)
+    expect(f.nameRoom).toBeGreaterThanOrEqual(12)
+  })
+
+  test("tabs that don't fit slide so the open one shows, whole names only", () => {
+    const [first, last] = tabWindow(tabs.map((w) => w + 2), 1, 5, 40)
+    expect(first).toBeLessThanOrEqual(5)
+    expect(last).toBeGreaterThanOrEqual(5)
+  })
+})
+
+describe("tables", () => {
+  test("the stretching column takes what's left, and columns after it go whole when there's no room", () => {
+    const cols = [
+      { key: "title", label: [["Title", ""]] as [string, string][], width: 10, right: false },
+      { key: "views", label: [["Views", ""]] as [string, string][], width: 8, right: true },
+      { key: "age", label: [["Age", ""]] as [string, string][], width: 5, right: true },
+    ]
+    expect(stretched(cols, 60, "title").find((c) => c.key === "title")!.width).toBe(60 - 1 - (8 + 2) - (5 + 2) - 2)
+    const narrow = stretched(cols, 25, "title") // (all three take 30)
+    expect(narrow.map((c) => c.key)).not.toContain("age")
+  })
+})

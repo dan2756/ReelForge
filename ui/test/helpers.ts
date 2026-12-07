@@ -50,13 +50,11 @@ export async function until(h: Headless, text: string | RegExp, tries = 25): Pro
 
 /** The tab that's open: the one lit (white, with black words) in the header ("" while Publish is open). */
 export function activeTab(h: Headless): string {
-  const row = h.screen()[0] ?? ""
   for (const name of Object.values(TAB_NAMES)) {
     const at = h.find(` ${name} `)
     if (!at || at.y !== 0) continue
     if (h.app.cell(at.x + 1, 0).bg === "#ffffff") return name
   }
-  void row
   return ""
 }
 
