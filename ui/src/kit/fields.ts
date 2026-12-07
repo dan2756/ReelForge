@@ -30,6 +30,8 @@ export interface FieldOptions {
   secret?: boolean
 }
 
+const hadKeyboard = new Set<string>() // the fields that had the keyboard when they were last drawn
+
 /** One line to type into, `rect.columns` wide; returns the row after it. */
 export function textField(frame: Frame, id: string, rect: Rect, value: string, onChange: (value: string) => void, o: FieldOptions = {}): number {
   const r = { ...rect, rows: 1 }
@@ -53,7 +55,18 @@ export function textField(frame: Frame, id: string, rect: Rect, value: string, o
       onValueChange: (v) => onChange(v),
       onSubmit: o.onSubmit ? (v) => o.onSubmit!(v) : undefined,
     },
-    (root) => Input.Field(root, shown ? { x: r.x + 1, y: r.y, columns: Math.max(1, r.columns - 2), rows: 1 } : { x: 0, y: 0, columns: 0, rows: 0 }),
+    (root) => {
+      // A field that gets the keyboard (Tab, or a click) types on at the end of what's in it; one without it shows its
+      // start, not wherever its text was last scrolled to.
+      if (focused && !hadKeyboard.has(focusedId)) root.state.cursor = value.length
+      if (!focused) {
+        root.state.cursor = 0
+        root.state.offset = 0
+      }
+      if (focused) hadKeyboard.add(focusedId)
+      else hadKeyboard.delete(focusedId)
+      Input.Field(root, shown ? { x: r.x + 1, y: r.y, columns: Math.max(1, r.columns - 2), rows: 1 } : { x: 0, y: 0, columns: 0, rows: 0 })
+    },
   )
   placed.set(focusedId, r)
   restyle(frame, { x: r.x + 1, y: r.y, columns: r.columns - 2, rows: 1 }, frame.styles.style({ fg: (value ? DASH.text : DASH.faint) as Hex, bg }))

@@ -105,14 +105,15 @@ export function buttonWidth(label: string, width?: number): number {
 }
 
 /** A button: a one-row pill, a raised block with half-block ends, the main one in the forge's red-to-ember gradient.
- * Click it, or give it the keyboard (Tab) and press Enter or Space. Returns the column after it. */
-export function button(frame: Frame, id: string, x: number, y: number, label: string, onPress: () => void, o: ButtonOptions = {}): number {
+ * Click it, or give it the keyboard (Tab) and press Enter or Space. onPress gets the key that pressed it (a click
+ * says where it was). Returns the column after it. */
+export function button(frame: Frame, id: string, x: number, y: number, label: string, onPress: (key: Key) => void, o: ButtonOptions = {}): number {
   const width = buttonWidth(label, o.width)
   const rect = { x, y, columns: width, rows: 1 }
   const variant = o.variant ?? "default"
   const press = (key: Key) => {
     if (o.disabled || !isPress(key)) return false
-    onPress()
+    onPress(key)
     return true
   }
   control(frame, id, rect, { focusable: !o.disabled, keys: press, mouse: press, label }, (focused, hover) => {
